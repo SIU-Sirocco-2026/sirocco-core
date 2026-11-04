@@ -1,0 +1,478 @@
+openapi: 3.1.0
+info:
+  title: Sirocco Core API
+  version: 0.1.0-rc.2
+servers:
+  - url: http://localhost:8088
+security:
+  - bearerAuth: []
+paths:
+  /api/core/connector/ready:
+    get:
+      security:
+        - coreConnector: []
+      responses:
+        "200":
+          description: Workflow
+          object storage and scanner ready: null
+        "401":
+          description: Invalid server connector credential
+        "503":
+          description: Core dependency unavailable
+  /api/core/connector/deployments:
+    post:
+      security:
+        - coreConnector: []
+      description: Trusted single-application server deployment endpoint. The caller
+        validates business packs before submitting supported BPMN. Active script
+        and service extensions are rejected.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - xml
+                - name
+              additionalProperties: false
+              properties:
+                xml:
+                  type: string
+                  maxLength: 200000
+                name:
+                  type: string
+                  pattern: ^[a-zA-Z0-9_-]{1,160}$
+      responses:
+        "200":
+          description: Deployed definition ID
+        "400":
+          description: Invalid or unsupported workflow
+        "401":
+          description: Invalid server connector credential
+        "503":
+          description: Workflow unavailable
+  /api/core/connector/workflow:
+    post:
+      security:
+        - coreConnector: []
+      description: Executes the allowed GET or POST subset of Flowable REST for the
+        trusted application server. User permissions are enforced in SchoolOps
+        before this call. DELETE, arbitrary hosts and unlisted resources are
+        rejected.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - path
+              properties:
+                path:
+                  type: string
+                  maxLength: 2000
+                method:
+                  type: string
+                  enum:
+                    - GET
+                    - POST
+                  default: GET
+                body:
+                  type: object
+      responses:
+        "200":
+          description: Wrapped workflow response in data
+          null for an empty result: null
+        "400":
+          description: Operation outside the supported contract
+        "401":
+          description: Invalid server connector credential
+        "503":
+          description: Workflow unavailable or uncertain result
+  /api/core/connector/objects:
+    parameters:
+      - in: header
+        name: X-Core-Object
+        required: true
+        schema:
+          type: string
+          maxLength: 600
+    post:
+      security:
+        - coreConnector: []
+      description: Stores up to 10 MiB in the application quarantine prefix.
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema:
+              type: string
+              format: binary
+      responses:
+        "200":
+          description: Stored checksum and size
+        "400":
+          description: Invalid object key or body
+        "401":
+          description: Invalid server connector credential
+        "413":
+          description: Object too large
+        "503":
+          description: Storage unavailable
+    get:
+      security:
+        - coreConnector: []
+      parameters:
+        - in: header
+          name: X-Core-Clean
+          schema:
+            type: string
+            enum:
+              - "true"
+              - "false"
+      description: Reads an object in the application prefix. Quarantine access is
+        limited to the trusted server scanner path.
+      responses:
+        "200":
+          description: Binary object content
+        "400":
+          description: Invalid object key
+        "401":
+          description: Invalid server connector credential
+        "503":
+          description: Storage unavailable or object missing
+  /api/core/connector/objects/promote:
+    post:
+      security:
+        - coreConnector: []
+      parameters:
+        - in: header
+          name: X-Core-Object
+          required: true
+          schema:
+            type: string
+            maxLength: 600
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema:
+              type: string
+              format: binary
+      description: Compares submitted bytes to quarantine, requires a real clean scan,
+        and writes the clean object.
+      responses:
+        "200":
+          description: Checksum and scan version
+        "400":
+          description: Invalid body or object key
+        "401":
+          description: Invalid server connector credential
+        "409":
+          description: Integrity mismatch or infected file
+        "413":
+          description: Object too large
+        "503":
+          description: Storage or scanner unavailable
+  /api/core/connector/scan:
+    post:
+      security:
+        - coreConnector: []
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema:
+              type: string
+              format: binary
+      responses:
+        "200":
+          description: Real ClamAV verdict and version
+        "400":
+          description: Invalid binary body
+        "401":
+          description: Invalid server connector credential
+        "413":
+          description: File too large
+        "503":
+          description: Scanner unavailable
+  /api/core/connector/scan/version:
+    get:
+      security:
+        - coreConnector: []
+      responses:
+        "200":
+          description: ClamAV version
+        "401":
+          description: Invalid server connector credential
+        "503":
+          description: Scanner unavailable
+  /api/health/live:
+    get:
+      security: []
+      responses:
+        "200":
+          description: API process is running
+  /api/health/ready:
+    get:
+      security: []
+      responses:
+        "200":
+          description: Database, Identity and deployed workflow are reachable
+        "503":
+          description: Dependencies are starting or unavailable
+  /api/config:
+    get:
+      security: []
+      responses:
+        "200":
+          description: Public OIDC client configuration and source/version metadata
+            without secrets
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - auth
+                  - phase
+                  - version
+                  - sourceRevision
+                properties:
+                  auth:
+                    type: object
+                    properties:
+                      url:
+                        type: string
+                        format: uri
+                      realm:
+                        type: string
+                        example: sirocco
+                      clientId:
+                        type: string
+                        example: schoolops-web
+                  phase:
+                    type: integer
+                    example: 7
+                  runtime:
+                    type: string
+                    const: core
+                    description: Present in the Core-only runtime
+                  version:
+                    type: string
+                    example: 0.1.0-rc.1
+                  sourceRevision:
+                    type: string
+                    description: Git commit SHA; development builds may append -dirty or use unknown
+  /api/me:
+    get:
+      responses:
+        "200":
+          description: Current identity and database roles
+        "401":
+          description: Missing or invalid access token
+        "403":
+          description: Membership missing or disabled
+  /api/foundation/tasks:
+    get:
+      responses:
+        "200":
+          description: Tasks created by or assigned to current user, most recent 100
+        "401":
+          description: Missing or invalid access token
+        "403":
+          description: Membership missing or disabled
+    post:
+      description: Reporter/coordinator only. Assignee is the configured demo
+        technician. No automatic retry on uncertain engine result.
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - title
+              properties:
+                title:
+                  type: string
+                  minLength: 5
+                  maxLength: 160
+      responses:
+        "200":
+          description: Existing result for identical idempotent request
+        "201":
+          description: Persisted run linked to real engine process
+        "202":
+          description: Starting or uncertain result preserved for reconciliation
+        "400":
+          description: Invalid title or idempotency key
+        "401":
+          description: Invalid authentication
+        "403":
+          description: Wrong role or disabled membership
+        "409":
+          description: Same key with different request or unavailable assignee
+        "503":
+          description: Engine not ready or storage unavailable
+  /api/foundation/tasks/{id}/complete:
+    post:
+      description: Only the currently authorized assigned technician may complete.
+        Repeated completion returns the stored result.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Engine history confirms end and result is persisted
+        "400":
+          description: Invalid ID
+        "401":
+          description: Invalid authentication
+        "403":
+          description: Wrong assignee or role
+        "404":
+          description: Run missing or not visible to caller
+        "409":
+          description: State or engine mapping conflict
+        "503":
+          description: Dependency unavailable or result uncertain; check status before
+            retrying
+  /api/foundation/tasks/{taskId}/files:
+    parameters:
+      - in: path
+        name: taskId
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      description: The requester or assignee may attach a file to an open Foundation
+        task. Accepted bytes are quarantined for scanning.
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - in: header
+          name: X-File-Name
+          required: true
+          description: Percent-encoded filename
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema:
+              type: string
+              format: binary
+      responses:
+        "200":
+          description: Metadata of the existing file for an identical request
+        "201":
+          description: File metadata with pending scan status
+        "400":
+          description: Invalid task ID
+          input or file format: null
+        "401":
+          description: Missing or invalid authentication
+        "403":
+          description: Disabled membership
+        "404":
+          description: Task missing or outside the caller's scope
+        "409":
+          description: Key already used for a different file or task no longer open
+        "413":
+          description: Maximum file size is 10 MiB
+        "503":
+          description: Temporary service failure
+  /api/foundation/tasks/{taskId}/files/{id}:
+    parameters:
+      - in: path
+        name: taskId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      responses:
+        "200":
+          description: File metadata including checksum and scan status
+        "400":
+          description: Invalid task or file ID
+        "401":
+          description: Missing or invalid authentication
+        "403":
+          description: Disabled membership
+        "404":
+          description: File or task missing or outside the caller's scope
+  /api/foundation/tasks/{taskId}/files/{id}/download:
+    parameters:
+      - in: path
+        name: taskId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      responses:
+        "200":
+          description: Attachment bytes for a clean file, with the validated Content-Type
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        "400":
+          description: Invalid task or file ID
+        "401":
+          description: Missing or invalid authentication
+        "403":
+          description: Disabled membership
+        "404":
+          description: File or task missing or outside the caller's scope
+        "409":
+          description: Scan not clean or file integrity check failed
+        "503":
+          description: Temporary service failure
+components:
+  securitySchemes:
+    coreConnector:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: Bearer plus server connector secret. Available only on a Core
+        deployment configured for one trusted application. Keep credentials in
+        server configuration.
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
