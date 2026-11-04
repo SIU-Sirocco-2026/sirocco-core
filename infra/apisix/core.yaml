@@ -16,5 +16,5 @@ routes:
     upstream:
       type: roundrobin
       nodes:
-        "api:3000": 1
+        "sirocco-foundation-api:3000": 1
 #END

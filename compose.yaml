@@ -110,7 +110,9 @@ services:
       timeout: 8s
       retries: 40
       start_period: 30s
-    networks: [core]
+    networks:
+      core:
+        aliases: [sirocco-foundation-api]
   workflow-guard:
     image: postgres:17.11-alpine3.23@sha256:01ea903aa65deb58eb49d6e09d859ecff63a6bb7d61feca55f2abad71d08f72a
     entrypoint: [/bin/sh, /guard.sh]
