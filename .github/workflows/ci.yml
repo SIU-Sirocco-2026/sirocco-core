@@ -1,0 +1,43 @@
+name: Core checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck && pnpm build
+      - run: pnpm audit --prod --audit-level moderate
+      - run: pnpm demo:init
+      - run: pnpm demo:up
+      - run: pnpm demo:verify
+      - run: node scripts/pack-core.mjs .local/package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sirocco-core-package
+          path: .local/package/
+          include-hidden-files: true
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: core-test-results
+          path: test-results/core-only-integration.json
+      - if: failure()
+        run: docker compose ps && docker compose logs --tail 70 api gateway worker
+      - if: always()
+        run: docker compose stop
