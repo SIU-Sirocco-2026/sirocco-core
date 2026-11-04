@@ -9,7 +9,7 @@ export function evidenceContext() {
     readFileSync(join(root, "package.json"), "utf8"),
   ).version;
   const runtimeRevisions = {};
-  for (const service of ["api", "worker", "web"]) {
+  for (const service of ["api", "worker"]) {
     const id = compose(["ps", "-q", service]).trim();
     runtimeRevisions[service] = id
       ? JSON.parse(docker(["inspect", id]))[0].Config.Labels?.[
