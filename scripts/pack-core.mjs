@@ -22,21 +22,24 @@ privateDirectory(local);
 const scratch = await mkdtemp(join(local, "core-pack-"));
 try {
   const source = join(scratch, "source");
+  const artifacts = join(scratch, "artifacts");
   const archive = join(scratch, "source.tar");
   const name = `sirocco-core-${pkg.version}.tgz`;
   await mkdir(source);
+  await mkdir(artifacts);
   run("git", ["archive", "--format=tar", "-o", archive, revision]);
   run("tar", ["-xf", archive, "-C", source]);
   // Build and pack inside the same pinned Linux image on every host.
   // Git archive supplies the committed line endings. No host secrets enter it.
   docker([
     "run", "--rm",
-    "--mount", `type=bind,src=${source},dst=/source`,
-    "-w", "/source", utilityImage, "sh", "-eu", "-c",
-    'npm install --global "$1" && pnpm install --frozen-lockfile && pnpm build && pnpm pack --pack-destination /source',
+    "--mount", `type=bind,src=${source},dst=/input,readonly`,
+    "--mount", `type=bind,src=${artifacts},dst=/output`,
+    "-w", "/build", utilityImage, "sh", "-eu", "-c",
+    'cp -a /input/. . && npm install --global "$1" && pnpm install --frozen-lockfile && pnpm build && pnpm pack --pack-destination /output',
     "pack-core", pkg.packageManager,
   ], { timeout: 600000 });
-  const tarball = join(source, name);
+  const tarball = join(artifacts, name);
   const digest = createHash("sha256").update(await readFile(tarball)).digest("hex");
   await mkdir(output, { recursive: true });
   await copyFile(tarball, join(output, name), constants.COPYFILE_EXCL);
