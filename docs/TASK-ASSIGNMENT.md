@@ -11,3 +11,5 @@ Core knows task and variable identifiers, not university roles, budgets, accepta
 Reference: Flowable Open Source BPMN REST API, Update a task and process variable operations: https://www.flowable.com/open-source/docs/bpmn/ch14-REST . Verify against the deployed engine version.
 
 Checks: build, node --test test/\*.test.mjs. Simulated engine checks cover identity conflicts and lost responses; connector HTTP checks cover credential and schema boundaries. Real Flowable integration and SchoolOps outbox execution must also pass before release.
+
+The optional real-engine test requires FLOWABLE_TEST_URL, FLOWABLE_TEST_USER, FLOWABLE_TEST_PASSWORD and FLOWABLE_TEST_SCOPE=isolated-business-check. It deploys a uniquely named synthetic process on a separate Flowable instance, verifies task identity and a later participant binding, simulates a lost update response and completes its own test instances. Do not point it at a demo or production engine. Without the explicit URL it is skipped.

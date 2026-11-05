@@ -181,3 +181,17 @@ test("assignment input is bounded and cannot supply arbitrary engine paths or du
       false,
     );
 });
+
+test("an unclaimed engine task can be assigned while preserving its task identity", async () => {
+  const e = new Engine();
+  e.task.assignee = null;
+  e.vars.set("worker", "");
+  const result = await e.changeTaskAssignment({
+    ...command,
+    expectedAssignee: null,
+    bindings: [{ name: "worker", expectedValue: "", value: "new-user" }],
+  });
+  assert.equal(result.id, "task-1");
+  assert.equal(result.assignee, "new-user");
+  assert.equal(e.vars.get("worker"), "new-user");
+});

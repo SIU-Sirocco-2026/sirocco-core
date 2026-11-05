@@ -48,7 +48,7 @@ export type TaskAssignment = z.infer<typeof taskAssignmentSchema>;
 
 export type EngineTask = {
   id: string;
-  assignee: string;
+  assignee: string | null;
   processInstanceId: string;
   name: string;
   taskDefinitionKey: string;
