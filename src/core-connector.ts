@@ -4,7 +4,7 @@ import { timingSafeEqual } from "node:crypto";
 import { raw, Router } from "express";
 import { z } from "zod";
 import { HttpError } from "./errors.js";
-import type { Flowable } from "./workflow.js";
+import { taskAssignmentSchema, type Flowable } from "./workflow.js";
 import type { ObjectStore } from "./storage.js";
 import { checksum, MAX_FILE_SIZE } from "./storage.js";
 import type { VirusScanner } from "./scanner.js";
@@ -61,6 +61,11 @@ export function coreConnectorRouter(
       );
     const id = await workflow.deployXml(input.xml, input.name);
     res.json({ id });
+  });
+  router.post("/workflow/assignment", async (req, res) => {
+    const input = taskAssignmentSchema.parse(req.body);
+    const task = await workflow.changeTaskAssignment(input);
+    res.json({ task });
   });
   router.post("/workflow", async (req, res) => {
     const { path, method, body } = z

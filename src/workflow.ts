@@ -1,6 +1,50 @@
 // SPDX-License-Identifier: Apache-2.0
 // See LICENSE and NOTICE in the repository root.
 import { readFile } from "node:fs/promises";
+import { z } from "zod";
+import { HttpError } from "./errors.js";
+
+// General workflow contract: application policy decides which participants may change.
+const identifier = z
+  .string()
+  .min(1)
+  .max(200)
+  .regex(/^[a-zA-Z0-9_.:-]+$/);
+export const taskAssignmentSchema = z
+  .object({
+    businessKey: identifier,
+    processId: identifier,
+    definitionId: identifier,
+    taskId: identifier,
+    taskKey: identifier,
+    expectedAssignee: identifier.nullable(),
+    assignee: identifier.nullable(),
+    bindings: z
+      .array(
+        z
+          .object({
+            name: z.string().regex(/^[a-zA-Z][a-zA-Z0-9_]{0,79}$/),
+            expectedValue: z.string().max(200),
+            value: z.string().max(200),
+          })
+          .strict(),
+      )
+      .min(1)
+      .max(5),
+  })
+  .strict()
+  .superRefine((input, ctx) => {
+    if (
+      new Set(input.bindings.map((binding) => binding.name)).size !==
+      input.bindings.length
+    )
+      ctx.addIssue({
+        code: "custom",
+        path: ["bindings"],
+        message: "Duplicate variable binding",
+      });
+  });
+export type TaskAssignment = z.infer<typeof taskAssignmentSchema>;
 
 export type EngineTask = {
   id: string;
@@ -151,5 +195,101 @@ export class Flowable {
       method: "POST",
       body: JSON.stringify({ action: "claim", assignee }),
     });
+  }
+  async changeTaskAssignment(raw: TaskAssignment): Promise<EngineTask> {
+    const input = taskAssignmentSchema.parse(raw);
+    const conflict = (message: string): never => {
+      throw new HttpError(409, "WORKFLOW_ASSIGNMENT_CONFLICT", message);
+    };
+    const history = await this.processesByBusinessKey(input.businessKey);
+    if (
+      history.length !== 1 ||
+      history[0]!.id !== input.processId ||
+      history[0]!.processDefinitionId !== input.definitionId
+    )
+      conflict("Process identity differs from assignment command.");
+    const tasks = await this.tasks(input.processId);
+    const task = tasks[0];
+    if (
+      tasks.length !== 1 ||
+      !task ||
+      task.id !== input.taskId ||
+      task.taskDefinitionKey !== input.taskKey ||
+      task.processInstanceId !== input.processId
+    )
+      conflict("Active task differs from assignment command.");
+    if (
+      (task!.assignee || null) !== input.expectedAssignee &&
+      (task!.assignee || null) !== input.assignee
+    )
+      conflict("Task assignee changed outside the expected command.");
+    const values = await Promise.all(
+      input.bindings.map(async (binding) => {
+        const path =
+          "runtime/process-instances/" +
+          encodeURIComponent(input.processId) +
+          "/variables/" +
+          encodeURIComponent(binding.name);
+        const current = await this.request<{
+          name: string;
+          type: string;
+          value: unknown;
+        }>(path);
+        if (
+          current.name !== binding.name ||
+          current.type !== "string" ||
+          (current.value !== binding.expectedValue &&
+            current.value !== binding.value)
+        )
+          conflict(
+            "Process variable differs from expected assignment binding.",
+          );
+        return { binding, path, current: current.value };
+      }),
+    );
+    // Validate every source value before writing. Partial network outcomes are replayable:
+    // expected or target values are accepted, and no task completion is sent.
+    for (const { binding, path, current } of values)
+      if (current !== binding.value)
+        await this.request(path, {
+          method: "PUT",
+          body: JSON.stringify({
+            name: binding.name,
+            type: "string",
+            value: binding.value,
+          }),
+        });
+    if ((task!.assignee || null) !== input.assignee)
+      await this.request("runtime/tasks/" + encodeURIComponent(input.taskId), {
+        method: "PUT",
+        body: JSON.stringify({ assignee: input.assignee }),
+      });
+    const after = await this.tasks(input.processId);
+    if (
+      after.length !== 1 ||
+      after[0]!.id !== input.taskId ||
+      after[0]!.taskDefinitionKey !== input.taskKey ||
+      (after[0]!.assignee || null) !== input.assignee
+    )
+      conflict("Assignment target could not be verified.");
+    for (const binding of input.bindings) {
+      const current = await this.request<{
+        name: string;
+        type: string;
+        value: unknown;
+      }>(
+        "runtime/process-instances/" +
+          encodeURIComponent(input.processId) +
+          "/variables/" +
+          encodeURIComponent(binding.name),
+      );
+      if (
+        current.name !== binding.name ||
+        current.type !== "string" ||
+        current.value !== binding.value
+      )
+        conflict("Assignment variable target could not be verified.");
+    }
+    return after[0]!;
   }
 }
