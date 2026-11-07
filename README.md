@@ -12,9 +12,9 @@ pnpm demo:up
 pnpm demo:verify
 ```
 
-Cấu hình local mặc định dùng gateway `http://localhost:8088` và Identity `http://localhost:8180`. Chọn cổng riêng bằng `SIROCCO_WEB_PORT` và `SIROCCO_AUTH_PORT` trước khi init. Để chuẩn bị kết nối SchoolOps, đặt thêm `SIROCCO_APP_WEB_PORT` trước lần khởi tạo đầu tiên và chạy `pnpm demo:core:link:init` để tạo credential server và tên network riêng. Truy cập `/api/health/ready` để xem trạng thái. Dùng [OpenAPI](docs/openapi.yaml) và [client mẫu](examples/headless-client/README.md) để gọi tác vụ và tệp.
+Cấu hình local mặc định dùng gateway `http://localhost:8088` và Identity `http://localhost:8180`. Chọn cổng riêng bằng `SIROCCO_WEB_PORT` và `SIROCCO_AUTH_PORT` trước khi init. Để chuẩn bị kết nối SchoolOps, đặt thêm `SIROCCO_APP_WEB_PORT` trước lần khởi tạo đầu tiên và chạy `pnpm demo:core:link:init` để tạo credential server, network riêng và cấu hình connector v2. Sau khi Core khởi động, chạy `pnpm demo:core:link:register` để cấp quyền cho client đã cấu hình. Truy cập `/api/health/ready` để xem trạng thái. Dùng [OpenAPI](docs/openapi.yaml) và [client mẫu](examples/headless-client/README.md) để gọi tác vụ và tệp.
 
-Identity có cấu hình demo tương thích SchoolOps. Tài khoản mẫu và password grant chỉ phục vụ diễn tập local. Giữ `.env`, cấu hình sinh và credential connector ở nơi riêng. Connector hiện hỗ trợ một ứng dụng server tin cậy. Bản clone này được tách từ `packages/core` tại SchoolOps commit `b654b46a4db7c43660a3c44902953247d3756f90`. Hạ tầng và client mẫu được đưa sang từ cùng commit.
+Identity có cấu hình demo tương thích SchoolOps. Tài khoản mẫu và password grant chỉ phục vụ diễn tập local. Giữ `.env`, cấu hình sinh và credential connector ở nơi riêng. Connector v2 cấp scope cho từng ứng dụng server và kiểm quyền đối với definition, process, task và tệp. Các ứng dụng gọi cùng hợp đồng typed HTTP. Xem [hợp đồng connector](docs/CONNECTOR-CONTRACT.md), [client độc lập](examples/independent-client/README.md) và [di trú từ v1](docs/CONNECTOR-MIGRATION.md). Bản clone này được tách từ `packages/core` tại SchoolOps commit `b654b46a4db7c43660a3c44902953247d3756f90`. Hạ tầng và client mẫu được đưa sang từ cùng commit.
 
 Giấy phép [Apache-2.0](LICENSE). Xem [NOTICE](NOTICE).
 

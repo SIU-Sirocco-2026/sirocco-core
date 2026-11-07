@@ -1,31 +1,141 @@
 openapi: 3.1.0
 info:
   title: Sirocco Core API
-  version: 0.1.0-rc.2
+  version: 0.1.0-rc.8
 servers:
   - url: http://localhost:8088
 security:
   - bearerAuth: []
 paths:
+  /api/core/connector/contract:
+    get:
+      security:
+        - coreConnector: []
+      summary: Discover authenticated connector contract and implementation limits
+      description: Authenticated discovery. Legacy mode serves version 1.0 for one
+        trusted application. Scoped mode serves version 2.0, requires the exact
+        version header, derives the application from the credential and has no
+        legacy proxy fallback. Capabilities reflect the authenticated client
+        scopes. No response caching.
+      responses:
+        "200":
+          description: Contract identity, version, capabilities and explicit limitations
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - type: object
+                    required: &a1
+                      - contract
+                      - version
+                      - authentication
+                      - isolation
+                      - capabilities
+                      - limitations
+                    properties:
+                      contract: &a2
+                        type: string
+                        const: sirocco.connector
+                      version:
+                        type: string
+                        const: "1.0"
+                      authentication: &a3
+                        type: string
+                        const: server-credential
+                      isolation:
+                        type: string
+                        const: single-trusted-application
+                      capabilities: &a4
+                        type: array
+                        items:
+                          type: string
+                      limitations: &a5
+                        type: object
+                  - type: object
+                    required:
+                      - contract
+                      - version
+                      - authentication
+                      - isolation
+                      - capabilities
+                      - limitations
+                      - clientId
+                    properties:
+                      contract: *a2
+                      version:
+                        type: string
+                        const: "2.0"
+                      authentication: *a3
+                      isolation:
+                        type: string
+                        const: application-resources
+                      capabilities: *a4
+                      limitations: *a5
+                      clientId:
+                        type: string
+                        pattern: ^[a-z][a-z0-9_-]{0,39}$
+                        description: Application identity derived from the authenticated server
+                          credential
+        "401":
+          description: Invalid server credential
+        "406":
+          description: CONNECTOR_CONTRACT_UNSUPPORTED before effects
+        "403":
+          description: CONNECTOR_SCOPE_DENIED in v2
+        "404":
+          description: CONNECTOR_RESOURCE_NOT_FOUND or unsupported operation in v2
+        "409":
+          description: Resource conflict, file integrity mismatch or file not clean in v2
+      parameters:
+        - in: header
+          name: X-Core-Contract-Version
+          required: false
+          description: Required exactly 2.0 in scoped mode. Optional exactly 1.0 in legacy
+            mode. No cross-mode fallback.
+          schema:
+            type: string
+            enum:
+              - "1.0"
+              - "2.0"
   /api/core/connector/ready:
     get:
       security:
         - coreConnector: []
       responses:
         "200":
-          description: Workflow
-          object storage and scanner ready: null
+          description: Workflow, object storage and scanner ready
         "401":
           description: Invalid server connector credential
         "503":
           description: Core dependency unavailable
+        "403":
+          description: CONNECTOR_SCOPE_DENIED in v2
+        "404":
+          description: CONNECTOR_RESOURCE_NOT_FOUND or unsupported operation in v2
+        "406":
+          description: CONNECTOR_CONTRACT_UNSUPPORTED before effects
+        "409":
+          description: Resource conflict, file integrity mismatch or file not clean in v2
+      parameters:
+        - in: header
+          name: X-Core-Contract-Version
+          required: false
+          description: Required exactly 2.0 in scoped mode. Optional exactly 1.0 in legacy
+            mode. No cross-mode fallback.
+          schema:
+            type: string
+            enum:
+              - "1.0"
+              - "2.0"
   /api/core/connector/deployments:
     post:
       security:
         - coreConnector: []
-      description: Trusted single-application server deployment endpoint. The caller
-        validates business packs before submitting supported BPMN. Active script
-        and service extensions are rejected.
+      description: Deploys the supported BPMN subset. Scoped v2 binds an immutable
+        name/content hash to the authenticated client, records intent before
+        deployment and reconciles retries by its internal deployment name.
+        Calls, scripts, service tasks, listeners, imports and arbitrary EL are
+        outside v2. A new revision needs a new name.
       requestBody:
         required: true
         content:
@@ -52,45 +162,133 @@ paths:
           description: Invalid server connector credential
         "503":
           description: Workflow unavailable
+        "403":
+          description: CONNECTOR_SCOPE_DENIED in v2
+        "404":
+          description: CONNECTOR_RESOURCE_NOT_FOUND or unsupported operation in v2
+        "406":
+          description: CONNECTOR_CONTRACT_UNSUPPORTED before effects
+        "409":
+          description: Resource conflict, file integrity mismatch or file not clean in v2
+      parameters:
+        - in: header
+          name: X-Core-Contract-Version
+          required: false
+          description: Required exactly 2.0 in scoped mode. Optional exactly 1.0 in legacy
+            mode. No cross-mode fallback.
+          schema:
+            type: string
+            enum:
+              - "1.0"
+              - "2.0"
+        - in: header
+          name: X-Core-Operation-Id
+          description: Caller-stable ID for retry in v2
+          schema:
+            type: string
+        - in: header
+          name: X-Core-Command-Id
+          description: Optional outbox command UUID in v2
+          schema:
+            type: string
+        - in: header
+          name: X-Core-Actor-Id
+          description: Application-reported actor UUID in v2
+          schema:
+            type: string
+        - in: header
+          name: X-Core-Revision
+          description: Application-reported revision in v2
+          schema:
+            type: string
   /api/core/connector/workflow:
     post:
       security:
         - coreConnector: []
-      description: Executes the allowed GET or POST subset of Flowable REST for the
-        trusted application server. User permissions are enforced in SchoolOps
-        before this call. DELETE, arbitrary hosts and unlisted resources are
-        rejected.
+      description: "In legacy mode only: the bounded v1 Flowable REST allowlist. In
+        scoped mode only: typed v2 operations, explicit scopes and ownership for
+        every resource and list/history lookup. Raw paths and unknown fields are
+        rejected. User authorization remains in the calling application."
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              type: object
-              additionalProperties: false
-              required:
-                - path
-              properties:
-                path:
-                  type: string
-                  maxLength: 2000
-                method:
-                  type: string
-                  enum:
-                    - GET
-                    - POST
-                  default: GET
-                body:
-                  type: object
+              oneOf:
+                - type: object
+                  additionalProperties: false
+                  required:
+                    - path
+                  properties:
+                    path:
+                      type: string
+                      maxLength: 2000
+                    method:
+                      type: string
+                      enum:
+                        - GET
+                        - POST
+                      default: GET
+                    body:
+                      type: object
+                - $ref: ./connector-v2.schema.json
       responses:
         "200":
-          description: Wrapped workflow response in data
-          null for an empty result: null
+          description: Wrapped workflow response in data; null for an empty result
         "400":
           description: Operation outside the supported contract
         "401":
           description: Invalid server connector credential
         "503":
           description: Workflow unavailable or uncertain result
+        "403":
+          description: CONNECTOR_SCOPE_DENIED in v2
+        "404":
+          description: CONNECTOR_RESOURCE_NOT_FOUND or unsupported operation in v2
+        "406":
+          description: CONNECTOR_CONTRACT_UNSUPPORTED before effects
+        "409":
+          description: Resource conflict, file integrity mismatch or file not clean in v2
+      parameters:
+        - in: header
+          name: X-Core-Contract-Version
+          required: false
+          description: Required exactly 2.0 in scoped mode. Optional exactly 1.0 in legacy
+            mode. No cross-mode fallback.
+          schema:
+            type: string
+            enum:
+              - "1.0"
+              - "2.0"
+        - in: header
+          name: X-Core-Operation-Id
+          description: Caller-stable ID for retry in v2
+          schema:
+            type: string
+        - in: header
+          name: X-Core-Command-Id
+          description: Optional outbox command UUID in v2
+          schema:
+            type: string
+        - in: header
+          name: X-Core-Actor-Id
+          description: Application-reported actor UUID in v2
+          schema:
+            type: string
+        - in: header
+          name: X-Core-Revision
+          description: Application-reported revision in v2
+          schema:
+            type: string
+        - in: header
+          name: X-Core-Reconcile-Only
+          description: For a scoped command with its original operation identity and
+            reported context. Read back an accepted effect or seal an operation
+            that never reached its external resource.
+          schema:
+            type: string
+            enum:
+              - "true"
   /api/core/connector/objects:
     parameters:
       - in: header
@@ -102,7 +300,9 @@ paths:
     post:
       security:
         - coreConnector: []
-      description: Stores up to 10 MiB in the application quarantine prefix.
+      description: Quarantines up to 10 MiB. V2 keys are immutable by content and
+        resolved under the authenticated client namespace. Same key with other
+        content conflicts. No application id from the caller is trusted.
       requestBody:
         required: true
         content:
@@ -121,6 +321,45 @@ paths:
           description: Object too large
         "503":
           description: Storage unavailable
+        "403":
+          description: CONNECTOR_SCOPE_DENIED in v2
+        "404":
+          description: CONNECTOR_RESOURCE_NOT_FOUND or unsupported operation in v2
+        "406":
+          description: CONNECTOR_CONTRACT_UNSUPPORTED before effects
+        "409":
+          description: Resource conflict, file integrity mismatch or file not clean in v2
+      parameters:
+        - in: header
+          name: X-Core-Contract-Version
+          required: false
+          description: Required exactly 2.0 in scoped mode. Optional exactly 1.0 in legacy
+            mode. No cross-mode fallback.
+          schema:
+            type: string
+            enum:
+              - "1.0"
+              - "2.0"
+        - in: header
+          name: X-Core-Operation-Id
+          description: Caller-stable ID for retry in v2
+          schema:
+            type: string
+        - in: header
+          name: X-Core-Command-Id
+          description: Optional outbox command UUID in v2
+          schema:
+            type: string
+        - in: header
+          name: X-Core-Actor-Id
+          description: Application-reported actor UUID in v2
+          schema:
+            type: string
+        - in: header
+          name: X-Core-Revision
+          description: Application-reported revision in v2
+          schema:
+            type: string
     get:
       security:
         - coreConnector: []
@@ -132,6 +371,16 @@ paths:
             enum:
               - "true"
               - "false"
+        - in: header
+          name: X-Core-Contract-Version
+          required: false
+          description: Required exactly 2.0 in scoped mode. Optional exactly 1.0 in legacy
+            mode. No cross-mode fallback.
+          schema:
+            type: string
+            enum:
+              - "1.0"
+              - "2.0"
       description: Reads an object in the application prefix. Quarantine access is
         limited to the trusted server scanner path.
       responses:
@@ -143,6 +392,14 @@ paths:
           description: Invalid server connector credential
         "503":
           description: Storage unavailable or object missing
+        "403":
+          description: CONNECTOR_SCOPE_DENIED in v2
+        "404":
+          description: CONNECTOR_RESOURCE_NOT_FOUND or unsupported operation in v2
+        "406":
+          description: CONNECTOR_CONTRACT_UNSUPPORTED before effects
+        "409":
+          description: Resource conflict, file integrity mismatch or file not clean in v2
   /api/core/connector/objects/promote:
     post:
       security:
@@ -154,6 +411,36 @@ paths:
           schema:
             type: string
             maxLength: 600
+        - in: header
+          name: X-Core-Contract-Version
+          required: false
+          description: Required exactly 2.0 in scoped mode. Optional exactly 1.0 in legacy
+            mode. No cross-mode fallback.
+          schema:
+            type: string
+            enum:
+              - "1.0"
+              - "2.0"
+        - in: header
+          name: X-Core-Operation-Id
+          description: Caller-stable ID for retry in v2
+          schema:
+            type: string
+        - in: header
+          name: X-Core-Command-Id
+          description: Optional outbox command UUID in v2
+          schema:
+            type: string
+        - in: header
+          name: X-Core-Actor-Id
+          description: Application-reported actor UUID in v2
+          schema:
+            type: string
+        - in: header
+          name: X-Core-Revision
+          description: Application-reported revision in v2
+          schema:
+            type: string
       requestBody:
         required: true
         content:
@@ -161,8 +448,11 @@ paths:
             schema:
               type: string
               format: binary
-      description: Compares submitted bytes to quarantine, requires a real clean scan,
-        and writes the clean object.
+      description: Verifies registered bytes, scans quarantine, promotes and verifies
+        clean bytes before success. V2 returns a durable receipt with client,
+        key, immutable content version, checksum, size, scanner version and scan
+        time. Retry returns that receipt only after clean content integrity
+        verification.
       responses:
         "200":
           description: Checksum and scan version
@@ -171,11 +461,17 @@ paths:
         "401":
           description: Invalid server connector credential
         "409":
-          description: Integrity mismatch or infected file
+          description: Resource conflict, file integrity mismatch or file not clean in v2
         "413":
           description: Object too large
         "503":
           description: Storage or scanner unavailable
+        "403":
+          description: CONNECTOR_SCOPE_DENIED in v2
+        "404":
+          description: CONNECTOR_RESOURCE_NOT_FOUND or unsupported operation in v2
+        "406":
+          description: CONNECTOR_CONTRACT_UNSUPPORTED before effects
   /api/core/connector/scan:
     post:
       security:
@@ -198,6 +494,25 @@ paths:
           description: File too large
         "503":
           description: Scanner unavailable
+        "403":
+          description: CONNECTOR_SCOPE_DENIED in v2
+        "404":
+          description: CONNECTOR_RESOURCE_NOT_FOUND or unsupported operation in v2
+        "406":
+          description: CONNECTOR_CONTRACT_UNSUPPORTED before effects
+        "409":
+          description: Resource conflict, file integrity mismatch or file not clean in v2
+      parameters:
+        - in: header
+          name: X-Core-Contract-Version
+          required: false
+          description: Required exactly 2.0 in scoped mode. Optional exactly 1.0 in legacy
+            mode. No cross-mode fallback.
+          schema:
+            type: string
+            enum:
+              - "1.0"
+              - "2.0"
   /api/core/connector/scan/version:
     get:
       security:
@@ -209,6 +524,25 @@ paths:
           description: Invalid server connector credential
         "503":
           description: Scanner unavailable
+        "403":
+          description: CONNECTOR_SCOPE_DENIED in v2
+        "404":
+          description: CONNECTOR_RESOURCE_NOT_FOUND or unsupported operation in v2
+        "406":
+          description: CONNECTOR_CONTRACT_UNSUPPORTED before effects
+        "409":
+          description: Resource conflict, file integrity mismatch or file not clean in v2
+      parameters:
+        - in: header
+          name: X-Core-Contract-Version
+          required: false
+          description: Required exactly 2.0 in scoped mode. Optional exactly 1.0 in legacy
+            mode. No cross-mode fallback.
+          schema:
+            type: string
+            enum:
+              - "1.0"
+              - "2.0"
   /api/health/live:
     get:
       security: []
@@ -463,6 +797,151 @@ paths:
           description: Scan not clean or file integrity check failed
         "503":
           description: Temporary service failure
+  /api/core/connector/objects/receipt:
+    get:
+      security:
+        - coreConnector: []
+      description: "V2 only: reads the durable scan receipt for this client object;
+        pending or rejected content has no clean receipt."
+      parameters:
+        - in: header
+          name: X-Core-Object
+          required: true
+          schema:
+            type: string
+            maxLength: 500
+        - in: header
+          name: X-Core-Contract-Version
+          required: true
+          schema:
+            const: "2.0"
+            type: string
+      responses:
+        "200":
+          description: Verified scan receipt
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - id
+                  - clientId
+                  - objectKey
+                  - objectVersion
+                  - checksum
+                  - size
+                  - scanVersion
+                  - scannedAt
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  clientId:
+                    type: string
+                  objectKey:
+                    type: string
+                  objectVersion:
+                    type: string
+                  checksum:
+                    type: string
+                    pattern: ^[a-f0-9]{64}$
+                  size:
+                    type: integer
+                  scanVersion:
+                    type: string
+                  scannedAt:
+                    type: string
+                    format: date-time
+        "401":
+          description: Invalid server credential
+        "403":
+          description: Scope denied
+        "404":
+          description: Object not found in this client scope
+        "406":
+          description: Contract mismatch
+        "409":
+          description: No verified clean receipt
+  /api/core/connector/operations/{operationId}:
+    get:
+      security:
+        - coreConnector: []
+      description: Reads a journal entry belonging to the authenticated scoped client.
+        The reported actor and revision come from the calling application.
+      parameters:
+        - in: path
+          name: operationId
+          required: true
+          schema:
+            type: string
+            pattern: ^[a-zA-Z0-9_-]{16,100}$
+        - in: header
+          name: X-Core-Contract-Version
+          required: true
+          schema:
+            const: "2.0"
+            type: string
+      responses:
+        "200":
+          description: Scoped operation journal entry
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - operationId
+                  - action
+                  - requestHash
+                  - state
+                properties:
+                  operationId:
+                    type: string
+                  action:
+                    type: string
+                  requestHash:
+                    type: string
+                    pattern: ^[a-f0-9]{64}$
+                  commandId:
+                    type:
+                      - string
+                      - "null"
+                    format: uuid
+                  reportedActorId:
+                    type:
+                      - string
+                      - "null"
+                    format: uuid
+                  reportedRevision:
+                    type:
+                      - integer
+                      - "null"
+                  resource:
+                    type:
+                      - object
+                      - "null"
+                  state:
+                    enum:
+                      - pending
+                      - applied
+                      - rejected
+                  createdAt:
+                    type: string
+                    format: date-time
+                  finishedAt:
+                    type:
+                      - string
+                      - "null"
+                    format: date-time
+                  errorCode:
+                    type:
+                      - string
+                      - "null"
+        "401":
+          description: Invalid server credential
+        "404":
+          description: Operation is unknown in this client scope
+        "406":
+          description: Contract mismatch
 components:
   securitySchemes:
     coreConnector:

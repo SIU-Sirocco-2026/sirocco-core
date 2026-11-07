@@ -2,6 +2,7 @@
  * Shared SchoolOps identity across login, logout, expired sessions and errors. */
 :root {
   color-scheme: light;
+  --schoolops-focus: #206bc4;
   --pf-v5-global--primary-color--100: #206bc4;
   --pf-v5-global--primary-color--200: #18549a;
 }
@@ -72,9 +73,10 @@ body {
   font-size: 14px;
 }
 .pf-v5-c-form-control {
+  --schoolops-field-radius: 8px;
   min-height: 44px;
   border: 1px solid #a4afbc;
-  border-radius: 5px;
+  border-radius: var(--schoolops-field-radius);
   background: #fff;
 }
 .pf-v5-c-form-control::before,
@@ -82,9 +84,43 @@ body {
   border: 0;
 }
 .pf-v5-c-form-control > input {
+  border-radius: inherit;
   min-height: 42px;
   font-size: 16px;
   padding: 9px 12px;
+  color: #182433;
+}
+.pf-v5-c-form-control:has(> input:focus-visible),
+.pf-v5-c-input-group:has(#password):focus-within {
+  outline: 2px solid var(--schoolops-focus);
+  outline-offset: 2px;
+}
+.pf-v5-c-form-control:has(> input:focus-visible) > input,
+.pf-v5-c-input-group:has(#password) .pf-v5-c-form-control {
+  outline: none;
+}
+.pf-v5-c-input-group:has(#password) {
+  border-radius: 8px;
+}
+.pf-v5-c-input-group:has(#password) .pf-v5-c-form-control {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+.pf-v5-c-input-group #password-show-password {
+  min-width: 44px;
+  min-height: 44px;
+  background: #fff;
+  border: 1px solid var(--schoolops-field-border, #a4afbc);
+  border-inline-start: 0;
+  border-radius: 0 8px 8px 0;
+}
+.pf-v5-c-input-group #password-show-password::after {
+  border: 0;
+}
+.pf-v5-c-input-group #password-show-password:focus-visible {
+  outline-offset: -4px;
+}
+.pf-v5-c-form-control > input:autofill {
   color: #182433;
 }
 #kc-login,
@@ -109,11 +145,11 @@ a {
 button:focus-visible,
 input:focus-visible,
 a:focus-visible {
-  outline: 3px solid #206bc4;
-  outline-offset: 3px;
+  outline: 2px solid var(--schoolops-focus);
+  outline-offset: 2px;
 }
 .pf-v5-c-alert {
-  border-radius: 5px;
+  border-radius: 8px;
   font-size: 14px;
 }
 .pf-v5-c-alert.pf-m-danger {
@@ -166,14 +202,15 @@ a:focus-visible {
   #kc-page-title {
     color: CanvasText !important;
   }
+  .pf-v5-c-form-control:has(> input:focus-visible),
+  .pf-v5-c-input-group:has(#password):focus-within {
+    outline-color: Highlight;
+  }
 }
 
 /* The same short, functional motion as the app. No remote animation runtime. */
 .pf-v5-c-login__main {
   animation: schoolops-auth-arrive 240ms cubic-bezier(0.2, 0, 0, 1);
-}
-#kc-header-wrapper {
-  animation: schoolops-auth-fade 180ms ease;
 }
 .pf-v5-c-button,
 #kc-login,
@@ -187,17 +224,10 @@ a,
     transform 120ms ease;
 }
 .pf-v5-c-form-control:focus-within {
-  border-color: #206bc4;
-  box-shadow: 0 0 0 3px #206bc41a;
+  border-color: var(--schoolops-focus);
 }
 :is(#kc-login, .pf-v5-c-button):not(:disabled):active {
   transform: translateY(1px);
-}
-.pf-v5-c-alert,
-[id^="input-error"],
-.kc-feedback-text.pf-m-error,
-#kc-error-message {
-  animation: schoolops-auth-fade 180ms ease;
 }
 @media (hover: hover) and (pointer: fine) {
   :is(#kc-login, .pf-v5-c-button.pf-m-primary):not(:disabled):hover {
@@ -213,14 +243,6 @@ a,
   to {
     opacity: 1;
     transform: translateY(0);
-  }
-}
-@keyframes schoolops-auth-fade {
-  from {
-    opacity: 0.4;
-  }
-  to {
-    opacity: 1;
   }
 }
 @media (prefers-reduced-motion: reduce) {

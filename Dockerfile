@@ -5,6 +5,8 @@ COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
 COPY tsconfig.json tsconfig.base.json ./
 COPY src src
+COPY scripts/connector-client.mjs scripts/connector-client.mjs
+COPY scripts/connector-migrate.mjs scripts/connector-migrate.mjs
 RUN pnpm build && test ! -e apps
 ENV NODE_ENV=production
 ARG SOURCE_REVISION=unknown

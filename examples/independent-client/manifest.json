@@ -1,0 +1,16 @@
+{
+  "id": "independent-review",
+  "version": "1.0.0",
+  "contractVersion": "2.0",
+  "workflow": "workflow.bpmn20.xml",
+  "purpose": "Synthetic two-step reuse proof; no SchoolOps handlers or database access",
+  "requiredScopes": [
+    "workflow.read",
+    "workflow.deploy",
+    "workflow.start",
+    "workflow.complete",
+    "objects.read",
+    "objects.write",
+    "objects.promote"
+  ]
+}

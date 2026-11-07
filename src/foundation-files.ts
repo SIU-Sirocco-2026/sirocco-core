@@ -5,13 +5,14 @@ import { raw, Router } from "express";
 import type pg from "pg";
 import { z } from "zod";
 import { HttpError } from "./errors.js";
-import { scanQuarantinedObject } from "./scan-object.js";
+import { scanQuarantinedObject, validateScanReceipt } from "./scan-object.js";
 import type { VirusScanner } from "./scanner.js";
 import {
   checksum,
   identifyFile,
   MAX_FILE_SIZE,
   type EvidenceStore,
+  type VerifiedScanReceipt,
 } from "./storage.js";
 
 type FileRow = {
@@ -23,6 +24,8 @@ type FileRow = {
   checksum: string;
   scan_status: string;
   scan_version: string | null;
+  receipt_required: boolean;
+  scan_receipt: VerifiedScanReceipt | null;
 };
 const uuid = z.uuid();
 
@@ -55,10 +58,14 @@ function view(file: FileRow) {
     checksum: file.checksum,
     scanStatus: file.scan_status,
     scanVersion: file.scan_version,
+    verificationId: file.scan_receipt?.id ?? null,
   };
 }
 
-export function foundationFilesRouter(pool: pg.Pool, store: EvidenceStore): Router {
+export function foundationFilesRouter(
+  pool: pg.Pool,
+  store: EvidenceStore,
+): Router {
   const router = Router();
   async function readFile(task: string, id: string, actor: string) {
     await visibleTask(pool, task, actor);
@@ -130,8 +137,8 @@ export function foundationFilesRouter(pool: pg.Pool, store: EvidenceStore): Rout
         await store.put(objectKey, req.body);
         const file = (
           await db.query<FileRow>(
-            `INSERT INTO foundation_files(id,task_id,uploaded_by,idempotency_key,filename,mime,size,checksum,object_key)
-              VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING *`,
+            `INSERT INTO foundation_files(id,task_id,uploaded_by,idempotency_key,filename,mime,size,checksum,object_key,receipt_required)
+              VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING *`,
             [
               randomUUID(),
               task,
@@ -142,6 +149,7 @@ export function foundationFilesRouter(pool: pg.Pool, store: EvidenceStore): Rout
               req.body.length,
               digest,
               objectKey,
+              store.supportsScanReceipts === true,
             ],
           )
         ).rows[0]!;
@@ -175,6 +183,12 @@ export function foundationFilesRouter(pool: pg.Pool, store: EvidenceStore): Rout
         409,
         "FILE_NOT_CLEAN",
         "Tệp chưa được xác nhận sạch.",
+      );
+    if (file.receipt_required)
+      validateScanReceipt(
+        file.scan_receipt,
+        file,
+        store.supportsScanReceipts ? store.clientId : undefined,
       );
     const data = await store.get(file.object_key, true);
     if (checksum(data) !== file.checksum || data.length !== file.size)
@@ -211,14 +225,14 @@ export async function scanNextFoundationFile(
         ORDER BY created_at LIMIT 1 FOR UPDATE SKIP LOCKED`)
     ).rows[0];
     if (file) {
-      const { status, version } = await scanQuarantinedObject(
+      const { status, version, receipt } = await scanQuarantinedObject(
         file,
         store,
         scanner,
       );
       await db.query(
-        "UPDATE foundation_files SET scan_status=$2,scan_version=$3,attempts=attempts+1 WHERE id=$1",
-        [file.id, status, version],
+        "UPDATE foundation_files SET scan_status=$2,scan_version=$3,scan_receipt=$4,attempts=attempts+1 WHERE id=$1",
+        [file.id, status, version, receipt ?? null],
       );
     }
     await db.query("COMMIT");

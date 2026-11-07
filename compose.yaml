@@ -77,6 +77,7 @@ services:
       PORT: "3000"
       SIROCCO_RUNTIME_MODE: core
       CORE_CONNECTOR_TOKEN: ${CORE_CONNECTOR_TOKEN:-}
+      CORE_CONNECTOR_MODE: ${CORE_CONNECTOR_MODE:-legacy}
       APP_SOURCE_REVISION: ${SIROCCO_SOURCE_REVISION:-unknown}
       DATABASE_URL: postgresql://schoolops:${APP_DB_PASSWORD}@postgres:5432/schoolops
       OIDC_ISSUER: http://localhost:${SIROCCO_AUTH_PORT:-8180}/realms/sirocco

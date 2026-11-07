@@ -8,11 +8,21 @@ import { ObjectStore } from "./storage.js";
 import { ClamScanner } from "./scanner.js";
 import { coreConnectorRouter } from "./core-connector.js";
 
+import { scopedCoreConnectorRouter } from "./scoped-connector.js";
+import {
+  ConnectorRegistry,
+  migrateConnectorRegistry,
+  assertLegacyConnectorIsolated,
+} from "./connector-registry.js";
+
 function required(name: string) {
   const value = process.env[name];
   if (!value) throw new Error(`Missing environment variable ${name}`);
   return value;
 }
+const connectorMode = process.env.CORE_CONNECTOR_MODE || "legacy";
+if (!["legacy", "scoped"].includes(connectorMode))
+  throw new Error("Invalid CORE_CONNECTOR_MODE");
 const issuer = required("OIDC_ISSUER");
 const store = new ObjectStore();
 const workflow = new Flowable(
@@ -27,7 +37,10 @@ async function initialize() {
   if (initializing || initialized) return;
   initializing = true;
   try {
-    await migrate();
+    await migrate(
+      connectorMode === "scoped" ? { configure: migrateConnectorRegistry } : {},
+    );
+    if (connectorMode === "legacy") await assertLegacyConnectorIsolated(pool);
     await store.ready();
     await workflow.ready();
     definition = await workflow.deploy(required("BPMN_PATH"));
@@ -44,14 +57,23 @@ async function initialize() {
 }
 const app = createApp({
   coreOnly: true,
-  connector: process.env.CORE_CONNECTOR_TOKEN
-    ? coreConnectorRouter(
-        workflow,
-        store,
-        new ClamScanner(),
-        process.env.CORE_CONNECTOR_TOKEN,
-      )
-    : undefined,
+  connector:
+    connectorMode === "scoped"
+      ? scopedCoreConnectorRouter(
+          workflow,
+          store,
+          new ClamScanner(),
+          new ConnectorRegistry(pool),
+        )
+      : process.env.CORE_CONNECTOR_TOKEN
+        ? coreConnectorRouter(
+            workflow,
+            store,
+            new ClamScanner(),
+            process.env.CORE_CONNECTOR_TOKEN,
+            () => initialized,
+          )
+        : undefined,
   store,
   pool,
   workflow,

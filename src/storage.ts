@@ -13,7 +13,20 @@ import { createHash } from "node:crypto";
 export const MAX_FILE_SIZE = 10 * 1024 * 1024;
 export const checksum = (data: Uint8Array) =>
   createHash("sha256").update(data).digest("hex");
+export type VerifiedScanReceipt = {
+  id: string;
+  clientId: string;
+  objectKey: string;
+  objectVersion: string;
+  checksum: string;
+  size: number;
+  scanVersion: string;
+  scannedAt: string;
+};
 export interface EvidenceStore {
+  readonly supportsScanReceipts?: boolean;
+  readonly clientId?: string;
+  promoteWithReceipt?(key: string, data: Buffer): Promise<VerifiedScanReceipt>;
   put(key: string, data: Buffer): Promise<void>;
   get(key: string, clean?: boolean): Promise<Buffer>;
   promote(key: string, data: Buffer): Promise<void>;

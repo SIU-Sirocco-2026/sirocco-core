@@ -4,6 +4,10 @@ import { timingSafeEqual } from "node:crypto";
 import { raw, Router } from "express";
 import { z } from "zod";
 import { HttpError } from "./errors.js";
+import {
+  connectorContract,
+  requireConnectorVersion,
+} from "./connector-contract.js";
 import { taskAssignmentSchema, type Flowable } from "./workflow.js";
 import type { ObjectStore } from "./storage.js";
 import { checksum, MAX_FILE_SIZE } from "./storage.js";
@@ -16,6 +20,7 @@ export function coreConnectorRouter(
   store: ObjectStore,
   scanner: VirusScanner,
   secret: string,
+  available?: () => boolean,
 ): Router {
   const router = Router();
   const expected = Buffer.from(secret);
@@ -36,6 +41,20 @@ export function coreConnectorRouter(
         ),
       );
     next();
+  });
+  router.use((req, _res, next) => {
+    requireConnectorVersion(req.header("X-Core-Contract-Version"));
+    next();
+  });
+  router.use((_req, _res, next) => {
+    if (available && !available())
+      return next(
+        new HttpError(503, "CORE_INITIALIZING", "Core connector is not ready."),
+      );
+    next();
+  });
+  router.get("/contract", (_req, res) => {
+    res.set("Cache-Control", "no-store").json(connectorContract());
   });
   router.get("/ready", async (_req, res) => {
     await Promise.all([workflow.ready(), store.ready(), scanner.version()]);

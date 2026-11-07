@@ -54,13 +54,25 @@ export type EngineTask = {
   taskDefinitionKey: string;
   dueDate?: string;
 };
+export class WorkflowHttpError extends Error {
+  constructor(public readonly status: number) {
+    super("Workflow HTTP " + status);
+  }
+}
 export class Flowable {
+  get durableConnectorCommands(): boolean {
+    return false;
+  }
   constructor(
     private readonly base: string,
     private readonly username: string,
     private readonly password: string,
   ) {}
-  async request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  async request<T>(
+    path: string,
+    init: RequestInit = {},
+    representation: "json" | "text" = "json",
+  ): Promise<T> {
     const headers = new Headers(init.headers);
     headers.set(
       "Authorization",
@@ -73,10 +85,12 @@ export class Flowable {
       headers,
       signal: AbortSignal.timeout(10000),
     });
-    if (!response.ok) throw new Error(`Workflow HTTP ${response.status}`);
+    if (!response.ok) throw new WorkflowHttpError(response.status);
     if (response.status === 204) return undefined as T;
     const body = await response.text();
-    return (body ? JSON.parse(body) : undefined) as T;
+    return (
+      representation === "text" ? body : body ? JSON.parse(body) : undefined
+    ) as T;
   }
   async ready() {
     await this.request("management/engine");
@@ -196,7 +210,10 @@ export class Flowable {
       body: JSON.stringify({ action: "claim", assignee }),
     });
   }
-  async changeTaskAssignment(raw: TaskAssignment): Promise<EngineTask> {
+  async changeTaskAssignment(
+    raw: TaskAssignment,
+    options?: { requireExistingEffect?: boolean },
+  ): Promise<EngineTask> {
     const input = taskAssignmentSchema.parse(raw);
     const conflict = (message: string): never => {
       throw new HttpError(409, "WORKFLOW_ASSIGNMENT_CONFLICT", message);
@@ -247,6 +264,24 @@ export class Flowable {
         return { binding, path, current: current.value };
       }),
     );
+    if (options?.requireExistingEffect) {
+      const assignmentChanged =
+        (task!.assignee || null) === input.assignee &&
+        input.assignee !== input.expectedAssignee;
+      const bindingChanged = values.some(
+        ({ binding, current }) =>
+          current === binding.value && binding.value !== binding.expectedValue,
+      );
+      const needsWrite =
+        (task!.assignee || null) !== input.assignee ||
+        values.some(({ binding, current }) => current !== binding.value);
+      if (needsWrite && !assignmentChanged && !bindingChanged)
+        throw new HttpError(
+          409,
+          "CONNECTOR_EFFECT_UNCONFIRMED",
+          "No recorded assignment write can be confirmed.",
+        );
+    }
     // Validate every source value before writing. Partial network outcomes are replayable:
     // expected or target values are accepted, and no task completion is sent.
     for (const { binding, path, current } of values)

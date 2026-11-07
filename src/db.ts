@@ -44,7 +44,9 @@ pool.on("error", (error) =>
   console.error("Database connection:", error.message),
 );
 
-export async function migrate({ configure }: { configure?: (client: pg.PoolClient) => Promise<void> } = {}) {
+export async function migrate({
+  configure,
+}: { configure?: (client: pg.PoolClient) => Promise<void> } = {}) {
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
@@ -119,6 +121,15 @@ export async function migrate({ configure }: { configure?: (client: pg.PoolClien
         CREATE TABLE IF NOT EXISTS worker_heartbeat (id text PRIMARY KEY, last_seen timestamptz NOT NULL DEFAULT now());
         INSERT INTO schema_migrations(version) VALUES(9);
       `);
+    }
+    const scanReceipts = await client.query(
+      "SELECT 1 FROM schema_migrations WHERE version=19",
+    );
+    if (!scanReceipts.rowCount) {
+      await client.query(`ALTER TABLE foundation_files ADD COLUMN scan_receipt jsonb, ADD COLUMN receipt_required boolean NOT NULL DEFAULT false;
+        ALTER TABLE foundation_files ADD CONSTRAINT foundation_scan_receipt_object CHECK(scan_receipt IS NULL OR jsonb_typeof(scan_receipt)='object');
+        ALTER TABLE foundation_files ADD CONSTRAINT foundation_clean_receipt CHECK(NOT receipt_required OR scan_status<>'clean' OR COALESCE(scan_receipt->>'checksum'=checksum AND scan_receipt->>'objectVersion'=checksum AND scan_receipt->>'objectKey'=object_key AND (scan_receipt->>'size')::integer=size,false));
+        INSERT INTO schema_migrations(version) VALUES(19);`);
     }
     if (configure) await configure(client);
     await client.query("COMMIT");

@@ -28,7 +28,7 @@ if (existing) {
   const suffix = createHash("sha256").update(root).digest("hex").slice(0, 10);
   await writeFile(
     path,
-    `CORE_CONNECTOR_TOKEN=${token}\nSIROCCO_CORE_NETWORK=sirocco-core-link-${suffix}\n`,
+    `CORE_CONNECTOR_TOKEN=${token}\nSIROCCO_CORE_NETWORK=sirocco-core-link-${suffix}\nCORE_CONTRACT_VERSION=2.0\nCORE_CONNECTOR_MODE=scoped\nCORE_CONNECTOR_CLIENT_ID=schoolops\n`,
     { mode: 0o600, flag: "wx" },
   );
 }
