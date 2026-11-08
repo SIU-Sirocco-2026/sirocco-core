@@ -64,20 +64,6 @@ const users = [
 ];
 users.push(
   [
-    "66666666-6666-4666-8666-666666666666",
-    "environment",
-    "Cán bộ môi trường",
-    "environment_officer",
-  ],
-  [
-    "77777777-7777-4777-8777-777777777777",
-    "sensor",
-    "Nguồn phát lại",
-    "environment_ingestor",
-  ],
-);
-users.push(
-  [
     "88888888-8888-4888-8888-888888888888",
     "safety_reporter",
     "Người báo an toàn",
