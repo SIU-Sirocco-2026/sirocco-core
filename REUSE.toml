@@ -1,0 +1,6 @@
+version = 1
+
+[[annotations]]
+path = ["packs/foundation/task.bpmn20.xml", "examples/independent-client/workflow.bpmn20.xml", "pnpm-lock.yaml"]
+SPDX-FileCopyrightText = "2026 Sirocco SchoolOps contributors"
+SPDX-License-Identifier = "Apache-2.0"

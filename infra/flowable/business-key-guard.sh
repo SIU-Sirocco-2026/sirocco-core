@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
 set -eu
 # Only the engine DB owner installs this guard, after Flowable creates its schema.
 # Keep history: it is the durable idempotency ledger for a start with a lost reply.
