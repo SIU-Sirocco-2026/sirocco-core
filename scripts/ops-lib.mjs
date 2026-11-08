@@ -33,11 +33,18 @@ export function docker(args, options) {
   return run("docker", args, options);
 }
 export function compose(args, options = {}) {
-  return docker(
-    ["compose", ...(options.project ? ["-p", options.project] : []), ...args],
-    options,
-  );
+  const cwd = options.cwd || root;
+  const override = join(cwd, ".local/compose.override.json");
+  let resolved = args;
+  if (existsSync(override)) {
+    let index = 0;
+    while (["-f", "--file"].includes(args[index])) index += 2;
+    const files = index ? args.slice(0, index) : ["-f", join(cwd, "compose.yaml")];
+    resolved = [...files, "-f", override, ...args.slice(index)];
+  }
+  return docker(["compose", ...(options.project ? ["-p", options.project] : []), ...resolved], options);
 }
+
 export function ensureDocker() {
   const helper = join(
     process.env.CODEX_HOME || join(homedir(), ".codex"),
