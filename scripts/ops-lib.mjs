@@ -3,7 +3,6 @@
 import { spawnSync } from "node:child_process";
 import { openSync, closeSync, existsSync, chmodSync, mkdirSync } from "node:fs";
 import { resolve, dirname, basename, join } from "node:path";
-import { homedir } from "node:os";
 import { realpath, lstat, rm } from "node:fs/promises";
 export const root = resolve(import.meta.dirname, "..");
 export const utilityImage =
@@ -46,15 +45,12 @@ export function compose(args, options = {}) {
 }
 
 export function ensureDocker() {
-  const helper = join(
-    process.env.CODEX_HOME || join(homedir(), ".codex"),
-    "tools",
-    "windows-docker",
-    "ensure-docker.ps1",
-  );
-  if (process.platform === "win32" && existsSync(helper))
-    run("powershell", ["-NoProfile", "-File", helper]);
-  docker(["info", "--format", "{{.ServerVersion}}"]);
+  try {
+    docker(["info", "--format", "{{.ServerVersion}}"]);
+    docker(["compose", "version"]);
+  } catch (error) {
+    throw new Error("Mở Docker Desktop hoặc khởi động Docker Engine, rồi kiểm tra docker compose version.", { cause: error });
+  }
 }
 export function privateDirectory(path) {
   mkdirSync(path, { recursive: true, mode: 0o700 });

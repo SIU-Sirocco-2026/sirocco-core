@@ -1,6 +1,6 @@
 {
   "name": "@sirocco/core",
-  "version": "0.1.0-rc.8",
+  "version": "0.1.0-rc.9",
   "packageManager": "pnpm@11.25.0",
   "engines": {
     "node": ">=22.16.0"
