@@ -23,6 +23,8 @@ Client ids use lowercase letters, digits, underscores and hyphens, up to 40 char
 
 Deployment names and process business keys are immutable per client/content hash. Core persists an intent before an engine effect; retries reconcile by an internally prefixed deployment name or business key. A network timeout does not imply that nothing happened. These guards are not a transaction across Core, the caller database and the engine; outside-engine administrators remain outside connector serialization. Client process keys are bounded to 100 characters. New content needs a new deployment name.
 
+Yêu cầu workflow v2 nhận tối đa 100 biến. Tên biến bắt đầu bằng chữ cái ASCII và dài tối đa 80 ký tự gồm chữ cái ASCII, chữ số và dấu gạch dưới. Core dành riêng các tên `execution`, `task`, `processEngineConfiguration` và `authenticatedUserId`. Giá trị là boolean hoặc chuỗi dài tối đa 2.000 đơn vị mã UTF-16. Core từ chối chuỗi chứa `${` hoặc `#{`. Thao tác giao việc nhận từ một đến năm binding với tên khác nhau và giới hạn business key ở 100 ký tự.
+
 V2 logical object keys are immutable by checksum and resolve inside the authenticated client namespace. A clean receipt binds client, logical key, content version, checksum, size, scanner version and scan time. Core verifies quarantine, runs its scanner, promotes, verifies clean bytes, then records that receipt. A caller-provided clean flag or raw scan result cannot mint one. Failed promotion or clean readback has no successful receipt. Downloads verify content against the registered checksum and size. No source bytes are purged by this contract.
 
 ## SDK and errors

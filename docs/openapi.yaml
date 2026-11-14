@@ -295,8 +295,13 @@ paths:
       - in: header
         name: X-Core-Object
         required: true
+        description: Khóa tệp dài tối đa 600 ký tự ở chế độ legacy và 500 ký tự
+          ở chế độ scoped. Dùng chữ cái ASCII, chữ số, dấu gạch dưới, dấu chấm,
+          dấu gạch nối và dấu gạch chéo. Mỗi đoạn đường dẫn phải có ký tự
+          và không được là "." hoặc "..".
         schema:
           type: string
+          minLength: 1
           maxLength: 600
     post:
       security:
@@ -409,8 +414,11 @@ paths:
         - in: header
           name: X-Core-Object
           required: true
+          description: Dùng quy tắc khóa tệp của GET và POST /api/core/connector/objects.
+            Tối đa 600 ký tự ở chế độ legacy và 500 ký tự ở chế độ scoped.
           schema:
             type: string
+            minLength: 1
             maxLength: 600
         - in: header
           name: X-Core-Contract-Version
@@ -808,8 +816,10 @@ paths:
         - in: header
           name: X-Core-Object
           required: true
+          description: Khóa tệp ở chế độ scoped. Dùng cùng khóa khi tải lên và xác nhận tệp sạch.
           schema:
             type: string
+            minLength: 1
             maxLength: 500
         - in: header
           name: X-Core-Contract-Version
@@ -949,9 +959,9 @@ components:
       type: apiKey
       in: header
       name: Authorization
-      description: Bearer plus server connector secret. Available only on a Core
-        deployment configured for one trusted application. Keep credentials in
-        server configuration.
+      description: Bearer kèm bí mật của connector server. Chế độ legacy dùng
+        một token cho ứng dụng được tin cậy. Chế độ scoped cấp credential
+        riêng cho từng client và kiểm tra scope. Lưu credential trong cấu hình server.
     bearerAuth:
       type: http
       scheme: bearer

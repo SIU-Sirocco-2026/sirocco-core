@@ -127,7 +127,15 @@
           "type": "object",
           "propertyNames": {
             "type": "string",
-            "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,79}$"
+            "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,79}$",
+            "not": {
+              "enum": [
+                "execution",
+                "task",
+                "processEngineConfiguration",
+                "authenticatedUserId"
+              ]
+            }
           },
           "additionalProperties": {
             "anyOf": [
@@ -136,10 +144,15 @@
               },
               {
                 "type": "string",
-                "maxLength": 2000
+                "maxLength": 2000,
+                "not": {
+                  "pattern": "[$#]\\{"
+                },
+                "description": "Core áp dụng giới hạn 2.000 đơn vị mã UTF-16 khi nhận yêu cầu."
               }
             ]
-          }
+          },
+          "maxProperties": 100
         }
       },
       "required": [
@@ -275,7 +288,15 @@
           "type": "object",
           "propertyNames": {
             "type": "string",
-            "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,79}$"
+            "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,79}$",
+            "not": {
+              "enum": [
+                "execution",
+                "task",
+                "processEngineConfiguration",
+                "authenticatedUserId"
+              ]
+            }
           },
           "additionalProperties": {
             "anyOf": [
@@ -284,10 +305,15 @@
               },
               {
                 "type": "string",
-                "maxLength": 2000
+                "maxLength": 2000,
+                "not": {
+                  "pattern": "[$#]\\{"
+                },
+                "description": "Core áp dụng giới hạn 2.000 đơn vị mã UTF-16 khi nhận yêu cầu."
               }
             ]
-          }
+          },
+          "maxProperties": 100
         }
       },
       "required": [
@@ -336,7 +362,7 @@
             "businessKey": {
               "type": "string",
               "minLength": 1,
-              "maxLength": 200,
+              "maxLength": 100,
               "pattern": "^[a-zA-Z0-9_.:-]+$"
             },
             "processId": {
@@ -415,7 +441,8 @@
                   "value"
                 ],
                 "additionalProperties": false
-              }
+              },
+              "description": "Mỗi binding phải dùng tên riêng. Core kiểm tra tên trùng khi nhận yêu cầu."
             }
           },
           "required": [
@@ -439,5 +466,5 @@
     }
   ],
   "$id": "urn:sirocco:connector:2.0:workflow-operation",
-  "description": "Typed v2 operations. Scope and resource ownership are mandatory. Additional server checks bound variable counts, prohibit executable variable values, and reject duplicate assignment bindings."
+  "description": "Core kiểm tra thao tác workflow v2, scope và quyền sở hữu tài nguyên. Tên binding khi giao việc phải khác nhau."
 }
