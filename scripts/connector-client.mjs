@@ -6,15 +6,16 @@ import {
   migrateConnectorRegistry,
   provisionConnectorClient,
   connectorScopes,
+  restrictConnectorClientScopes,
 } from "../dist/connector-registry.js";
 const [command, id, scopeText, ...extra] = process.argv.slice(2);
 if (
   !process.env.DATABASE_URL ||
   extra.length ||
-  !["register", "disable", "list"].includes(command)
+  !["register", "restrict", "disable", "list"].includes(command)
 )
   throw new Error(
-    "Usage: connector-client.mjs register <id> <comma-scopes> | disable <id> | list; DATABASE_URL is required",
+    "Usage: connector-client.mjs register|restrict <id> <comma-scopes> | disable <id> | list; DATABASE_URL is required",
   );
 const pool = new pg.Pool({
   connectionString: process.env.DATABASE_URL,
@@ -39,6 +40,9 @@ try {
     console.log(
       "Registered connector client " + id + "; credential is not printed.",
     );
+  } else if (command === "restrict") {
+    await restrictConnectorClientScopes(pool, { id, scopes: scopeText?.split(",") });
+    console.log("Đã giảm quyền client " + id + "; credential và trạng thái thu hồi được giữ nguyên.");
   } else if (command === "disable") {
     if (!/^[a-z][a-z0-9_-]{0,39}$/.test(id || "") || scopeText)
       throw new Error("A client id is required");

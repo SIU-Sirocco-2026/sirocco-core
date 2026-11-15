@@ -2,6 +2,8 @@
 
 Sirocco Core cung cấp Identity/SSO, API Gateway, PostgreSQL, kho tệp SeaweedFS, kiểm dịch ClamAV và workflow Flowable cho ứng dụng gọi qua HTTP. Repo này build API và worker Foundation độc lập. SchoolOps chạy trong deployment riêng.
 
+Để kết nối phần mềm khác, đọc [hướng dẫn kết nối ứng dụng](docs/CONNECT-AN-APPLICATION.md): đầu vào hai bên cần cung cấp, kiểm manifest, cấp client, triển khai workflow, giảm quyền runtime và đối soát lỗi. Công cụ `scripts/connector-check.mjs` kiểm cấu hình offline hoặc kiểm kết nối bằng `--live` mà không tạo tài nguyên.
+
 Cài Git, Docker Compose và Node theo `.nvmrc`, rồi chạy từ checkout Core:
 
 ```sh

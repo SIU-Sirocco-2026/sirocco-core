@@ -17,6 +17,7 @@ import {
   provisionConnectorClient,
   credentialHash,
   connectorScopes,
+  restrictConnectorClientScopes,
 } from "../dist/connector-registry.js";
 import { scopedCoreConnectorRouter } from "../dist/scoped-connector.js";
 const dbUrl = process.env.CORE_CONNECTOR_TEST_DATABASE_URL;
@@ -981,6 +982,17 @@ test(
           }
         },
       );
+      await t.test("giảm scope giữ credential, không tăng quyền và không bật lại client bị thu hồi", async () => {
+        const id = prefix + "restricted", token = randomBytes(32).toString("hex");
+        await provisionConnectorClient(pool, { id, credentialHash: credentialHash(token), scopes: ["workflow.read", "workflow.deploy"] });
+        await restrictConnectorClientScopes(pool, { id, scopes: ["workflow.read"] });
+        const registry = new ConnectorRegistry(pool);
+        assert.deepEqual((await registry.authenticate(token)).scopes, ["workflow.read"]);
+        await assert.rejects(restrictConnectorClientScopes(pool, { id, scopes: ["workflow.read", "workflow.deploy"] }));
+        await pool.query("UPDATE connector_clients SET enabled=false WHERE id=$1", [id]);
+        await assert.rejects(restrictConnectorClientScopes(pool, { id, scopes: ["workflow.read"] }));
+        await assert.rejects(registry.authenticate(token), { status: 401 });
+      });
       await t.test(
         "revoked client is denied even with cached successful negotiation",
         async () => {

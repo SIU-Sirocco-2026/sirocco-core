@@ -7,6 +7,10 @@ RUN pnpm install --frozen-lockfile
 COPY tsconfig.json tsconfig.base.json ./
 COPY src src
 COPY scripts/connector-client.mjs scripts/connector-client.mjs
+COPY scripts/identity-client.mjs scripts/identity-client.mjs
+COPY scripts/connector-check.mjs scripts/connector-check.mjs
+COPY scripts/backup-file.mjs scripts/backup-file.mjs
+COPY scripts/backup-crypto.mjs scripts/backup-crypto.mjs
 COPY scripts/connector-migrate.mjs scripts/connector-migrate.mjs
 RUN pnpm build && test ! -e apps
 ENV NODE_ENV=production

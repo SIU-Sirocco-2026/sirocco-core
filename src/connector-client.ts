@@ -25,6 +25,7 @@ export class CoreConnectorError extends Error {
 
 export interface ConnectorClientOptions {
   contractVersion?: "1.0" | "2.0";
+  expectedClientId?: string;
   discoveryTimeoutMs?: number;
   requestTimeoutMs?: number;
   requiredCapabilities?: readonly string[];
@@ -43,6 +44,7 @@ export class CoreConnectorClient {
   private readonly discoveryTimeout: number;
   private readonly requestTimeout: number;
   private readonly capabilities: readonly string[];
+  private readonly expectedClientId?: string;
   constructor(
     private readonly base: string,
     private readonly token: string,
@@ -72,6 +74,10 @@ export class CoreConnectorClient {
       );
     this.contractVersion =
       options.contractVersion ?? CONNECTOR_CONTRACT_VERSION;
+    this.expectedClientId = options.expectedClientId;
+    if (this.expectedClientId !== undefined &&
+        (this.contractVersion !== "2.0" || !/^[a-z][a-z0-9_-]{0,39}$/.test(this.expectedClientId)))
+      throw new CoreConnectorError("CONNECTOR_CONFIGURATION", "Mã ứng dụng cần connector v2 và định dạng hợp lệ.");
     if (!["1.0", "2.0"].includes(this.contractVersion))
       throw new CoreConnectorError(
         "CONNECTOR_CONFIGURATION",
@@ -147,6 +153,8 @@ export class CoreConnectorClient {
           "CONNECTOR_CONTRACT_INCOMPATIBLE",
           "Core connector client identity is missing or invalid",
         );
+      if (this.expectedClientId && result.clientId !== this.expectedClientId)
+        throw new CoreConnectorError("CONNECTOR_CLIENT_MISMATCH", "Credential thuộc ứng dụng khác với cấu hình.");
       this.negotiatedClientId = result.clientId;
     }
   }

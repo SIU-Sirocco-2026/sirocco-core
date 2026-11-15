@@ -58,6 +58,18 @@ export async function provisionConnectorClient(pool: pg.Pool, raw: unknown) {
     [input.id, input.credentialHash, input.scopes],
   );
 }
+// Chỉ hạ quyền; không thay credential, bật lại client hoặc tạo client mới.
+export async function restrictConnectorClientScopes(pool: Pick<pg.Pool, "query">, raw: unknown) {
+  const input = clientSchema.omit({ credentialHash: true }).parse(raw);
+  if (new Set(input.scopes).size !== input.scopes.length)
+    throw new Error("Không được lặp scope.");
+  const result = await pool.query(
+    "UPDATE connector_clients SET scopes=$2,updated_at=now() WHERE id=$1 AND enabled AND $2::text[] <@ scopes RETURNING id",
+    [input.id, input.scopes],
+  );
+  if (result.rowCount !== 1)
+    throw new Error("Không thể giảm quyền: client không tồn tại, đã bị thu hồi hoặc yêu cầu thêm scope.");
+}
 export type ConnectorResource = {
   client_id: string;
   kind: string;

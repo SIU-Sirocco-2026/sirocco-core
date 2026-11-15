@@ -13,6 +13,8 @@ GET /api/core/connector/contract requires the server credential, returns no-stor
 
 ## Provisioning and scope
 
+Quy trình dành cho ứng dụng mới: [kết nối một ứng dụng](CONNECT-AN-APPLICATION.md). Lệnh operator `restrict <id> <comma-scopes>` chỉ giảm quyền, giữ nguyên credential và không bật lại client đã bị thu hồi. SDK hỗ trợ `expectedClientId` trong v2 để chặn cấu hình dùng nhầm token của app khác trước khi gửi thao tác ghi.
+
 After scoped Core migrations complete, an operator with the Core database credential runs scripts/connector-client.mjs. register takes a client id and a comma-separated list from workflow.read, workflow.deploy, workflow.start, workflow.complete, workflow.assign, objects.read, objects.write, objects.promote, scanner.scan. DATABASE_URL and CORE_CLIENT_TOKEN come from the operator's private environment, never command arguments or browser code. A token needs 32–512 characters. Only its SHA-256 digest is stored. list excludes digests; disable revokes new requests. The operator script is included in the API image and can run via compose exec, using its existing database environment and an operator-provided CORE_CLIENT_TOKEN environment variable. Registering an existing id is an explicit rotation/re-enable action. Startup never reseeds clients or undoes revocation.
 
 Client ids use lowercase letters, digits, underscores and hyphens, up to 40 characters. The credential determines that id; body fields cannot choose an application or storage prefix. Clients cannot enumerate or complete another client's resources even if they know the IDs. Resource list totals are scoped in SQL. No wildcard credential is created.
