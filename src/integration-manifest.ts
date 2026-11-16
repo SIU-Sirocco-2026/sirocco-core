@@ -81,8 +81,11 @@ export async function checkIntegration(path: string, connection?: { url: string;
       checks.push("storage-scanner-workflow-ready");
     }
   }
+  const dependencyChecks = checks.includes("storage-scanner-workflow-ready") ? [] : [
+    ...(!checks.includes("workflow-ready") ? ["workflow-readiness"] : []), "storage-readiness", "scanner-readiness",
+  ];
   return { status: "passed", mode: connection ? "live-read-only" : "offline", ...loaded, checks,
     unchecked: ["deployed-definition", "business-workflow", "sso", "retry", "cross-client-isolation",
-      ...(!connection ? ["credential", "contract", "client-id", "capabilities", "dependencies"] : [])],
+      ...dependencyChecks, ...(!connection ? ["credential", "contract", "client-id", "capabilities"] : [])],
     limitations: ["Không cấp quyền hay triển khai tài nguyên.", "Chưa kiểm nghiệp vụ, SSO, retry và cách ly giữa các ứng dụng."] };
 }
