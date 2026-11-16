@@ -4,6 +4,8 @@ Sirocco Core cung cấp Identity/SSO, API Gateway, PostgreSQL, kho tệp Seaweed
 
 Để kết nối phần mềm khác, đọc [hướng dẫn kết nối ứng dụng](docs/CONNECT-AN-APPLICATION.md): đầu vào hai bên cần cung cấp, kiểm manifest, cấp client, triển khai workflow, giảm quyền runtime và đối soát lỗi. Công cụ `scripts/connector-check.mjs` kiểm cấu hình offline hoặc kiểm kết nối bằng `--live` mà không tạo tài nguyên.
 
+Khi triển khai BPMN mới, xem [cách giữ phiên bản cho hồ sơ đang chạy](docs/WORKFLOW-VERSIONS.md).
+
 Cài Git, Docker Compose và Node theo `.nvmrc`, rồi chạy từ checkout Core. [Hướng dẫn kiểm điều kiện cài](docs/INSTALL-CHECKS.md) giải thích cổng, project, network và dữ liệu volume được dùng lại.
 
 ```sh
