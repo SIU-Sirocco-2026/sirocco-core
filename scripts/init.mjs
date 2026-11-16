@@ -14,8 +14,10 @@ try {
 }
 let env = parseLocalEnv(existing);
 // Persist these inputs so Compose and commands run in a later shell agree.
-for (const name of ["SIROCCO_WEB_PORT", "SIROCCO_AUTH_PORT", "COMPOSE_PROJECT_NAME"])
+for (const name of ["SIROCCO_WEB_PORT", "SIROCCO_AUTH_PORT", "COMPOSE_PROJECT_NAME", "SIROCCO_CORE_NETWORK"])
   if (process.env[name] !== undefined) env[name] = process.env[name];
+if (!existing && !env.SIROCCO_CORE_NETWORK && env.COMPOSE_PROJECT_NAME)
+  env.SIROCCO_CORE_NETWORK = env.COMPOSE_PROJECT_NAME + "-link";
 const urls = localUrls(env);
 const appWebPort = process.env.SIROCCO_APP_WEB_PORT || env.SIROCCO_APP_WEB_PORT;
 if (appWebPort !== undefined) {

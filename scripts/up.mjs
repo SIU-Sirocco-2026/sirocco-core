@@ -6,6 +6,7 @@ import { compose, ensureDocker, root } from "./ops-lib.mjs";
 import { startupRevision } from "./startup-revision.mjs";
 import { local, parseLocalEnv } from "./local-config.mjs";
 import { assertLocalStartup } from "./local-secrets.mjs";
+import { preflight } from "./preflight.mjs";
 
 await assertLocalStartup(root);
 ensureDocker();
@@ -17,8 +18,10 @@ try {
 }
 const version = JSON.parse(await readFile(join(root, "package.json"), "utf8")).version;
 const source = await startupRevision();
+const runtimeEnv = { ...connector, ...process.env, SIROCCO_SOURCE_REVISION: source, SIROCCO_APP_VERSION: version };
+console.log(JSON.stringify(await preflight(runtimeEnv)));
 console.log(`Sirocco Core ${version} (${source}): ${local.webOrigin}; Identity: ${local.authOrigin}.`);
 console.log(compose(["up", "-d", "--build", "--wait", "--wait-timeout", "480"], {
-  env: { ...connector, ...process.env, SIROCCO_SOURCE_REVISION: source, SIROCCO_APP_VERSION: version },
+  env: runtimeEnv,
   timeout: 1200000,
 }));
