@@ -6,6 +6,8 @@ Chép `http-client.mjs` và `workflow.bpmn20.xml` vào thư mục của ứng d�
 
 Ví dụ dùng hợp đồng 2.0. Trên môi trường thử mới, đặt `CORE_CONNECTOR_MODE=scoped` trước khi khởi động Core. Nếu đang dùng Core với app legacy, xem [hướng dẫn kết nối và di trú](../../docs/CONNECT-AN-APPLICATION.md) trước khi đổi chế độ.
 
+Chép thêm `manifest.json` nếu muốn kiểm gói trước khi chạy. Đặt `id` trong manifest bằng mã client operator cấp. Từ checkout Core đã build, chạy `node scripts/connector-check.mjs DUONG_DAN_MANIFEST --live` với cùng URL và credential. Công cụ kiểm tệp BPMN, kết nối và các quyền runtime khai báo trong manifest. Lệnh `install` dưới đây thực hiện phần triển khai riêng và cần thêm `workflow.deploy`.
+
 Operator cấp credential thử với quyền triển khai cùng các scope runtime trong hướng dẫn dưới. Chạy lệnh cài một lần và giữ tệp definition tạo ra.
 
 ```text

@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, writeFile } from "node:fs/promises";
+import { mkdtemp, writeFile, rm } from "node:fs/promises";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createServer } from "node:http";
@@ -17,6 +19,52 @@ test("manifest từ chối secret, scope lạ/lặp, legacy và đường dẫn 
     { requiredScopes: ["workflow.read", "workflow.read"] }, { workflow: "../other.bpmn20.xml" },
     { workflow: "C:/private.bpmn20.xml" }, { workflow: "dir//file.bpmn20.xml" } ])
     assert.equal(integrationManifestSchema.safeParse({ ...manifest, ...change }).success, false);
+});
+
+test("CLI chẩn đoán cấu hình, quyền và phiên bản mà không gửi thao tác ghi", async t => {
+  const dir = await mkdtemp(join(tmpdir(), "sirocco-diagnostics-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const file = join(dir, "manifest.json");
+  const endpointPaths = [];
+  let response;
+  const server = createServer((req, res) => {
+    endpointPaths.push(`${req.method} ${req.url}`);
+    res.writeHead(response.status, { "Content-Type": "application/json" });
+    res.end(JSON.stringify(response.body));
+  }).listen(0, "127.0.0.1");
+  await once(server, "listening");
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const url = `http://127.0.0.1:${server.address().port}/api/core/connector`;
+  const token = "fixture-credential-not-for-output-123456789";
+  await writeFile(file, JSON.stringify({ ...manifest, requiredScopes: ["workflow.read", "workflow.start"] }));
+  async function failed(code, settings = {}, args = ["--live"]) {
+    const env = { ...process.env, CORE_API_URL: url, CORE_CONNECTOR_TOKEN: token, ...settings };
+    await assert.rejects(promisify(execFile)(process.execPath, ["scripts/connector-check.mjs", file, ...args], { env, timeout: 7000 }), error => {
+      assert.equal(error.code, 1);
+      assert.equal(error.stderr.includes(token), false);
+      const report = JSON.parse(error.stderr);
+      assert.equal(report.code, code);
+      if (code === "CHECK_ENV_MISSING") assert.deepEqual(report.missingEnvironment, ["CORE_CONNECTOR_TOKEN"]);
+      if (code === "CONNECTOR_CAPABILITY_MISSING") {
+        assert.deepEqual(report.missingCapabilities, ["workflow.process.start"]);
+        assert.deepEqual(report.suggestedScopes, ["workflow.start"]);
+      }
+      return true;
+    });
+  }
+  await failed("CHECK_ENV_MISSING", { CORE_CONNECTOR_TOKEN: "" });
+  await failed("CONNECTOR_URL_INVALID", { CORE_API_URL: url + "?bad=1" });
+  await failed("CONNECTOR_TOKEN_FORMAT_INVALID", { CORE_CONNECTOR_TOKEN: "bad token" });
+  assert.deepEqual(endpointPaths, []);
+  for (const status of [401, 406]) {
+    response = { status, body: { error: { message: token } } };
+    await failed(`CONNECTOR_HTTP_${status}`);
+  }
+  response = { status: 200, body: { ...scopedConnectorContract(["workflow.read"]), clientId: manifest.id } };
+  await failed("CONNECTOR_CAPABILITY_MISSING");
+  assert.deepEqual(endpointPaths, Array(3).fill("GET /api/core/connector/contract"));
+  await writeFile(file, JSON.stringify({ ...manifest, workflow: "missing.bpmn20.xml" }));
+  await failed("WORKFLOW_FILE_MISSING", {}, []);
 });
 test("kiểm live chỉ đọc; sai client ID chặn cả thao tác ghi từ SDK", async () => {
   const dir = await mkdtemp(join(tmpdir(), "sirocco-onboarding-"));

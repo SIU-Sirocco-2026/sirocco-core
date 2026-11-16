@@ -17,6 +17,7 @@ export class CoreConnectorError extends Error {
     message: string,
     public readonly status?: number,
     public readonly retryable = false,
+    public readonly missingCapabilities: readonly string[] = [],
   ) {
     super(message);
     this.name = "CoreConnectorError";
@@ -135,15 +136,6 @@ export class CoreConnectorClient {
         "CONNECTOR_CONTRACT_INCOMPATIBLE",
         "Core connector contract is incompatible",
       );
-    if (
-      this.capabilities.some(
-        (capability) => !result.capabilities.includes(capability),
-      )
-    )
-      throw new CoreConnectorError(
-        "CONNECTOR_CAPABILITY_MISSING",
-        "Core connector is missing a required capability",
-      );
     if (this.contractVersion === "2.0") {
       if (
         typeof result.clientId !== "string" ||
@@ -155,8 +147,12 @@ export class CoreConnectorClient {
         );
       if (this.expectedClientId && result.clientId !== this.expectedClientId)
         throw new CoreConnectorError("CONNECTOR_CLIENT_MISMATCH", "Credential thuộc ứng dụng khác với cấu hình.");
-      this.negotiatedClientId = result.clientId;
     }
+    const missing = this.capabilities.filter(capability => !result.capabilities.includes(capability));
+    if (missing.length)
+      throw new CoreConnectorError("CONNECTOR_CAPABILITY_MISSING",
+        "Core connector is missing a required capability", undefined, false, missing);
+    if (this.contractVersion === "2.0") this.negotiatedClientId = result.clientId;
   }
 
   async request(

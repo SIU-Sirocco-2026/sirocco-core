@@ -86,6 +86,10 @@ node scripts/connector-check.mjs /path/to/myapp/manifest.json --live
 
 Lệnh kiểm credential, contract, đúng client ID, đủ capability và dependency tương ứng. Với workflow, nó gọi `engine.ready`; với tệp/scanner, `/ready` kiểm cả workflow, storage và scanner. Lệnh không tạo client, không triển khai BPMN, không tạo task/tệp. Kết quả `passed` chỉ xác nhận các bước được liệt kê; vẫn cần chạy nghiệm thu nghiệp vụ và khôi phục lỗi.
 
+Khi lệnh thoát với mã 1, đọc `code` và `message` trong JSON để biết bước sửa. `missingEnvironment` liệt kê tên biến còn thiếu. `missingCapabilities` và `suggestedScopes` giúp operator đối chiếu quyền cần cấp. Công cụ không in giá trị credential hoặc nội dung lỗi từ gateway.
+
+Danh sách `unchecked` cho biết phần cần kiểm bằng lượt chạy riêng. Đọc được tệp BPMN trong gói chưa xác nhận định nghĩa đã được triển khai trên Core. Để kiểm việc triển khai và chạy thử, dùng [client HTTP mẫu trong sandbox](../examples/independent-client/README.md).
+
 SDK backend cũng có thể chặn token nhầm app trước lần ghi đầu:
 
 ```js

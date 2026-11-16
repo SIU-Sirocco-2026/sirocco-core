@@ -7,6 +7,10 @@ import { SCOPED_CONNECTOR_SCOPES, scopedConnectorContract } from "./connector-co
 import { validateConnectorBpmn } from "./connector-bpmn.js";
 import { CoreConnectorClient } from "./connector-client.js";
 
+export class IntegrationCheckError extends Error {
+  constructor(public readonly code: string) { super(code); }
+}
+
 export const integrationManifestSchema = z.object({
   schema: z.literal("sirocco.integration@1"),
   id: z.string().regex(/^[a-z][a-z0-9_-]{0,39}$/),
@@ -21,16 +25,22 @@ export const integrationManifestSchema = z.object({
 
 export async function readIntegrationManifest(path: string) {
   const file = await realpath(path);
-  if ((await stat(file)).size > 16384) throw new Error("Manifest vượt 16 KiB.");
+  if ((await stat(file)).size > 16384) throw new IntegrationCheckError("MANIFEST_TOO_LARGE");
   const bytes = await readFile(file);
-  const manifest = integrationManifestSchema.parse(JSON.parse(bytes.toString("utf8")));
+  let payload: unknown;
+  try { payload = JSON.parse(bytes.toString("utf8")); }
+  catch { throw new IntegrationCheckError("MANIFEST_INVALID_JSON"); }
+  const manifest = integrationManifestSchema.parse(payload);
   let workflow: { sha256: string; processKey: string } | undefined;
   if (manifest.workflow) {
-    const target = await realpath(resolve(dirname(file), manifest.workflow));
+    const target = await realpath(resolve(dirname(file), manifest.workflow)).catch(error => {
+      if (error.code === "ENOENT") throw new IntegrationCheckError("WORKFLOW_FILE_MISSING");
+      throw error;
+    });
     const inside = relative(dirname(file), target);
     if (isAbsolute(inside) || inside === ".." || inside.startsWith(".." + sep))
-      throw new Error("BPMN phải nằm trong thư mục gói tích hợp.");
-    if ((await stat(target)).size > 200000) throw new Error("BPMN vượt 200 KB.");
+      throw new IntegrationCheckError("WORKFLOW_PATH_OUTSIDE_PACKAGE");
+    if ((await stat(target)).size > 200000) throw new IntegrationCheckError("WORKFLOW_TOO_LARGE");
     const xml = await readFile(target, "utf8");
     workflow = { ...validateConnectorBpmn(xml), sha256: createHash("sha256").update(xml).digest("hex") };
   }
@@ -46,10 +56,17 @@ export async function checkIntegration(path: string, connection?: { url: string;
   const loaded = await readIntegrationManifest(path);
   const checks = ["manifest", ...(loaded.workflow ? ["bpmn"] : [])];
   if (connection) {
-    const target = new URL(connection.url);
+    let target: URL;
+    try { target = new URL(connection.url); }
+    catch { throw new IntegrationCheckError("CONNECTOR_URL_INVALID"); }
+    if (!["http:", "https:"].includes(target.protocol) || target.username || target.password ||
+        target.search || target.hash || target.pathname !== "/api/core/connector")
+      throw new IntegrationCheckError("CONNECTOR_URL_INVALID");
     if (target.protocol !== "https:" && !["localhost", "127.0.0.1", "[::1]"].includes(target.hostname))
-      throw new Error("Kết nối ngoài loopback cần HTTPS.");
-    const client = new CoreConnectorClient(connection.url, connection.token, {
+      throw new IntegrationCheckError("CONNECTOR_HTTPS_REQUIRED");
+    if (connection.token.length < 32 || connection.token.length > 512 || /[\s\p{Cc}]/u.test(connection.token))
+      throw new IntegrationCheckError("CONNECTOR_TOKEN_FORMAT_INVALID");
+    const client = new CoreConnectorClient(target.href, connection.token, {
       contractVersion: "2.0", expectedClientId: loaded.manifest.id,
       requiredCapabilities: loaded.requiredCapabilities,
     });
@@ -65,5 +82,7 @@ export async function checkIntegration(path: string, connection?: { url: string;
     }
   }
   return { status: "passed", mode: connection ? "live-read-only" : "offline", ...loaded, checks,
+    unchecked: ["deployed-definition", "business-workflow", "sso", "retry", "cross-client-isolation",
+      ...(!connection ? ["credential", "contract", "client-id", "capabilities", "dependencies"] : [])],
     limitations: ["Không cấp quyền hay triển khai tài nguyên.", "Chưa kiểm nghiệp vụ, SSO, retry và cách ly giữa các ứng dụng."] };
 }

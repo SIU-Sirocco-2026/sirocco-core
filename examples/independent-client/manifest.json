@@ -1,16 +1,16 @@
 {
-  "id": "independent-review",
+  "schema": "sirocco.integration@1",
+  "id": "independent-example",
+  "name": "Client HTTP kiểm tích hợp",
   "version": "1.0.0",
   "contractVersion": "2.0",
-  "workflow": "workflow.bpmn20.xml",
-  "purpose": "Synthetic two-step reuse proof; no SchoolOps handlers or database access",
   "requiredScopes": [
     "workflow.read",
-    "workflow.deploy",
     "workflow.start",
     "workflow.complete",
     "objects.read",
     "objects.write",
     "objects.promote"
-  ]
+  ],
+  "workflow": "workflow.bpmn20.xml"
 }
