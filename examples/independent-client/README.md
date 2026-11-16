@@ -4,6 +4,8 @@
 
 Chép `http-client.mjs` và `workflow.bpmn20.xml` vào thư mục của ứng dụng thử. Client dùng Node.js 22 và API HTTP. Khởi tạo cấu hình trong môi trường backend với `CORE_API_URL` kết thúc bằng `/api/core/connector`, `CORE_CLIENT_ID` và `CORE_CONNECTOR_TOKEN`. Ví dụ này giới hạn loopback và dùng dữ liệu mô phỏng.
 
+Ví dụ dùng hợp đồng 2.0. Trên môi trường thử mới, đặt `CORE_CONNECTOR_MODE=scoped` trước khi khởi động Core. Nếu đang dùng Core với app legacy, xem [hướng dẫn kết nối và di trú](../../docs/CONNECT-AN-APPLICATION.md) trước khi đổi chế độ.
+
 Operator cấp credential thử với quyền triển khai cùng các scope runtime trong hướng dẫn dưới. Chạy lệnh cài một lần và giữ tệp definition tạo ra.
 
 ```text
