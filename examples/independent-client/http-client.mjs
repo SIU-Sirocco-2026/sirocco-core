@@ -36,12 +36,14 @@ if (mode === "install") {
   try { state = JSON.parse(await readFile(statePath, "utf8")); }
   catch (error) {
     if (error.code !== "ENOENT") throw error;
-    assert.ok(process.env.CORE_DEFINITION_ID);
+    assert.ok(process.env.CORE_DEFINITION_ID?.trim(), "Đặt CORE_DEFINITION_ID từ definition.json trước lần chạy đầu.");
     state = { id: randomUUID(), definitionId: process.env.CORE_DEFINITION_ID, reviewer: "quickstart-reviewer" };
     await writeFile(statePath, JSON.stringify(state), { flag: "wx" });
   }
   assert.ok(state.id, "Bước run cần request.json riêng. Đặt CORE_DEFINITION_ID từ definition.json trước lần chạy đầu.");
   assert.match(state.id, /^[a-f0-9-]{36}$/);
+  assert.ok(typeof state.definitionId === "string" && state.definitionId.trim(),
+    "request.json thiếu definitionId. Khôi phục tệp yêu cầu gốc trước khi thử lại.");
   const operation = step => state.id + "_" + step;
   const bytes = Buffer.from("Chứng cứ mô phỏng " + state.id);
   const checksum = createHash("sha256").update(bytes).digest("hex");
