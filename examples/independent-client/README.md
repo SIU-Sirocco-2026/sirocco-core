@@ -34,3 +34,5 @@ node scripts/verify-independent-client.mjs --output .local/independent-result.js
 The endpoint must be local and the output file must be new. The report includes process and task IDs, file checksum, scan receipt, workflow/manifest hashes and the finished state. Use the same executable while the SchoolOps API and worker are stopped to test Core's independence. Use separate synthetic client credentials to check that known IDs from another client return an access denial.
 
 The example's reviewer is a generated workflow binding for a local integration rehearsal. A consuming application supplies its own user authorization before invoking server operations. See [the connector contract](../../docs/CONNECTOR-CONTRACT.md) for scopes and recovery behavior.
+
+Dùng hai tệp riêng. definition.json giữ kết quả cài BPMN; request.json giữ ID của một yêu cầu chạy thử. Bước run đọc CORE_DEFINITION_ID khi tạo request.json lần đầu.

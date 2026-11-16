@@ -40,6 +40,7 @@ if (mode === "install") {
     state = { id: randomUUID(), definitionId: process.env.CORE_DEFINITION_ID, reviewer: "quickstart-reviewer" };
     await writeFile(statePath, JSON.stringify(state), { flag: "wx" });
   }
+  assert.ok(state.id, "Bước run cần request.json riêng. Đặt CORE_DEFINITION_ID từ definition.json trước lần chạy đầu.");
   assert.match(state.id, /^[a-f0-9-]{36}$/);
   const operation = step => state.id + "_" + step;
   const bytes = Buffer.from("Chứng cứ mô phỏng " + state.id);

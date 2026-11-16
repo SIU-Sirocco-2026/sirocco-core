@@ -17,6 +17,8 @@ export async function assertPortAvailable(port, host = "127.0.0.1") {
 }
 
 export function bindingsOverlap(left, right) {
+  left = { ...left, host: left.host || "0.0.0.0" };
+  right = { ...right, host: right.host || "0.0.0.0" };
   return left.port === right.port &&
     (left.host === right.host || ["0.0.0.0", "::"].includes(left.host) || ["0.0.0.0", "::"].includes(right.host));
 }
@@ -30,6 +32,7 @@ export async function preflight(env = process.env) {
     .trim().split(/\r?\n/).filter(Boolean);
   const bindings = new Set();
   const volumes = [];
+  const sharedVolumes = [];
   const sharedNetworks = [];
   const expectedRoot = await realpath(root);
   for (const network of Object.values(config.networks ?? {})) {
@@ -51,7 +54,8 @@ export async function preflight(env = process.env) {
     const [existingVolume] = JSON.parse(inspectDocker(["volume", "inspect", volume.name]));
     if (!volume.external && existingVolume.Labels?.["com.docker.compose.project"] !== project)
       throw new Error(`Volume ${volume.name} thuộc môi trường khác. Chọn tên project hoặc volume riêng.`);
-    volumes.push(volume.name);
+    if (volume.external) sharedVolumes.push(volume.name);
+    else volumes.push(volume.name);
   }
   for (const id of existing) {
     const [container] = JSON.parse(inspectDocker(["inspect", id]));
@@ -87,7 +91,7 @@ export async function preflight(env = process.env) {
   }
   return { project, engine: info.ServerVersion, compose: inspectDocker(["compose", "version", "--short"]).trim(),
     memoryBytes: info.MemTotal, cpus: info.NCPU, ports, existingContainers: existing.length,
-    reusedVolumes: volumes, sharedExternalNetworks: sharedNetworks,
+    reusedVolumes: volumes, sharedExternalVolumes: sharedVolumes, sharedExternalNetworks: sharedNetworks,
     notices: volumes.length && !existing.length ?
       ["Có volume cũ và không có container để xác minh checkout. Chọn project mới nếu cần môi trường trống; giữ project này để tiếp tục dữ liệu hoặc phục hồi."] : [] };
 }

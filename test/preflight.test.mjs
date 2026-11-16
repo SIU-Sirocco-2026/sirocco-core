@@ -7,6 +7,7 @@ import { assertPortAvailable, bindingsOverlap } from "../scripts/preflight.mjs";
 
 test("preflight phát hiện host wildcard dùng cùng cổng loopback", () => {
   assert.equal(bindingsOverlap({ host: "0.0.0.0", port: 8088 }, { host: "127.0.0.1", port: 8088 }), true);
+  assert.equal(bindingsOverlap({ host: "", port: 8088 }, { host: "127.0.0.1", port: 8088 }), true);
   assert.equal(bindingsOverlap({ host: "127.0.0.1", port: 8088 }, { host: "127.0.0.1", port: 8180 }), false);
 });
 
