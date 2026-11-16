@@ -10,7 +10,7 @@ import { createServer } from "node:http";
 import { once } from "node:events";
 import { integrationManifestSchema, checkIntegration } from "../dist/integration-manifest.js";
 import { scopedConnectorContract } from "../dist/connector-contract.js";
-import { CoreConnectorClient } from "../dist/connector-client.js";
+import { CoreConnectorClient, CoreConnectorError } from "../dist/connector-client.js";
 const manifest = { schema: "sirocco.integration@1", id: "consumer", name: "Ứng dụng thử", version: "1.0.0",
   contractVersion: "2.0", requiredScopes: ["workflow.read"] };
 test("manifest từ chối secret, scope lạ/lặp, legacy và đường dẫn thoát khỏi gói", () => {
@@ -42,6 +42,7 @@ test("CLI chẩn đoán cấu hình, quyền và phiên bản mà không gửi t
     await assert.rejects(promisify(execFile)(process.execPath, ["scripts/connector-check.mjs", file, ...args], { env, timeout: 7000 }), error => {
       assert.equal(error.code, 1);
       assert.equal(error.stderr.includes(token), false);
+      assert.equal(error.stdout, "");
       const report = JSON.parse(error.stderr);
       assert.equal(report.code, code);
       if (code === "CHECK_ENV_MISSING") assert.deepEqual(report.missingEnvironment, ["CORE_CONNECTOR_TOKEN"]);
@@ -56,13 +57,17 @@ test("CLI chẩn đoán cấu hình, quyền và phiên bản mà không gửi t
   await failed("CONNECTOR_URL_INVALID", { CORE_API_URL: url + "?bad=1" });
   await failed("CONNECTOR_TOKEN_FORMAT_INVALID", { CORE_CONNECTOR_TOKEN: "bad token" });
   assert.deepEqual(endpointPaths, []);
-  for (const status of [401, 406]) {
-    response = { status, body: { error: { message: token } } };
+  for (const status of [401, 403, 404, 406, 429, 503]) {
+    response = { status, body: { error: { code: "INVALID_UPSTREAM_CODE", message: token } } };
     await failed(`CONNECTOR_HTTP_${status}`);
   }
+  response = { status: 200, body: { ...scopedConnectorContract([]), clientId: "another" } };
+  await failed("CONNECTOR_CLIENT_MISMATCH");
   response = { status: 200, body: { ...scopedConnectorContract(["workflow.read"]), clientId: manifest.id } };
   await failed("CONNECTOR_CAPABILITY_MISSING");
-  assert.deepEqual(endpointPaths, Array(3).fill("GET /api/core/connector/contract"));
+  assert.deepEqual(endpointPaths, Array(8).fill("GET /api/core/connector/contract"));
+  const oldError = new CoreConnectorError("FIXTURE", "Ví dụ", 503, true);
+  assert.deepEqual([oldError.code, oldError.status, oldError.retryable, oldError.missingCapabilities], ["FIXTURE", 503, true, []]);
   await writeFile(file, JSON.stringify({ ...manifest, workflow: "missing.bpmn20.xml" }));
   await failed("WORKFLOW_FILE_MISSING", {}, []);
 });
@@ -83,7 +88,11 @@ test("kiểm live chỉ đọc; sai client ID chặn cả thao tác ghi từ SDK
   await once(server, "listening");
   const url = `http://127.0.0.1:${server.address().port}/api/core/connector`, token = "synthetic-token-".repeat(3);
   try {
-    assert.equal((await checkIntegration(file, { url, token })).mode, "live-read-only");
+    const report = await checkIntegration(file, { url, token });
+    assert.equal(report.mode, "live-read-only");
+    assert.ok(report.unchecked.includes("deployed-definition"));
+    assert.ok(report.unchecked.includes("storage-readiness"));
+    assert.ok(!report.unchecked.includes("workflow-readiness"));
     assert.deepEqual(requests.map(r => r.body), [null, { operation: "engine.ready" }]);
     requests.length = 0; wrong = true;
     await assert.rejects(checkIntegration(file, { url, token }), { code: "CONNECTOR_CLIENT_MISMATCH" });
