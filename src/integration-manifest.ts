@@ -3,12 +3,24 @@ import { z } from "zod";
 import { readFile, realpath, stat } from "node:fs/promises";
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { createHash } from "node:crypto";
-import { SCOPED_CONNECTOR_SCOPES, scopedConnectorContract } from "./connector-contract.js";
+import {
+  CONNECTOR_SERVICES,
+  SCOPED_CONNECTOR_SCOPES,
+  connectorServicesForScopes,
+  scopedConnectorContract,
+  type ConnectorService,
+} from "./connector-contract.js";
 import { validateConnectorBpmn } from "./connector-bpmn.js";
-import { CoreConnectorClient } from "./connector-client.js";
+import { CoreConnectorClient, CoreConnectorError } from "./connector-client.js";
 
 export class IntegrationCheckError extends Error {
   constructor(public readonly code: string) { super(code); }
+}
+
+export class IntegrationReadinessError extends CoreConnectorError {
+  constructor(public readonly service: ConnectorService, error: CoreConnectorError) {
+    super(error.code, error.message, error.status, error.retryable, error.missingCapabilities);
+  }
 }
 
 export const integrationManifestSchema = z.object({
@@ -54,6 +66,8 @@ export async function readIntegrationManifest(path: string) {
 
 export async function checkIntegration(path: string, connection?: { url: string; token: string }) {
   const loaded = await readIntegrationManifest(path);
+  const scopes = loaded.manifest.requiredScopes;
+  const requiredServices = connectorServicesForScopes(scopes);
   const checks = ["manifest", ...(loaded.workflow ? ["bpmn"] : [])];
   if (connection) {
     let target: URL;
@@ -72,19 +86,27 @@ export async function checkIntegration(path: string, connection?: { url: string;
     });
     await client.negotiate();
     checks.push("credential", "contract", "client-id", "capabilities");
-    if (loaded.manifest.requiredScopes.includes("workflow.read")) {
-      await client.request("/workflow", { operation: "engine.ready" });
-      checks.push("workflow-ready");
-    }
-    if (loaded.manifest.requiredScopes.some((scope) => scope.startsWith("objects.") || scope.startsWith("scanner."))) {
-      await client.request("/ready");
-      checks.push("storage-scanner-workflow-ready");
+    for (const service of requiredServices) {
+      try {
+        if (client.supportsServiceReadiness) {
+          const readiness = await client.request("/ready/" + service);
+          if (readiness?.status !== "ready" || readiness.service !== service)
+            throw new CoreConnectorError("CONNECTOR_RESPONSE_INVALID", "Phản hồi kiểm dịch vụ không đúng hợp đồng.");
+        } else if (service === "workflow" && scopes.includes("workflow.read")) {
+          await client.request("/workflow", { operation: "engine.ready" });
+        } else {
+          continue;
+        }
+      } catch (error) {
+        if (error instanceof CoreConnectorError) throw new IntegrationReadinessError(service, error);
+        throw error;
+      }
+      checks.push(service + "-ready");
     }
   }
-  const dependencyChecks = checks.includes("storage-scanner-workflow-ready") ? [] : [
-    ...(!checks.includes("workflow-ready") ? ["workflow-readiness"] : []), "storage-readiness", "scanner-readiness",
-  ];
-  return { status: "passed", mode: connection ? "live-read-only" : "offline", ...loaded, checks,
+  const dependencyChecks = CONNECTOR_SERVICES.filter(service => !checks.includes(service + "-ready"))
+    .map(service => service + "-readiness");
+  return { status: "passed", mode: connection ? "live-read-only" : "offline", ...loaded, requiredServices, checks,
     unchecked: ["deployed-definition", "business-workflow", "sso", "retry", "cross-client-isolation",
       ...dependencyChecks, ...(!connection ? ["credential", "contract", "client-id", "capabilities"] : [])],
     limitations: ["Không cấp quyền hay triển khai tài nguyên.", "Chưa kiểm nghiệp vụ, SSO, retry và cách ly giữa các ứng dụng."] };

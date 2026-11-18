@@ -3,7 +3,7 @@
 
 Ứng dụng gọi dịch vụ Core qua gateway HTTP. Nó giữ database, giao diện và quy tắc nghiệp vụ của mình. Core cấp danh tính ứng dụng, quyền dùng dịch vụ và namespace riêng cho workflow, process, task và tệp.
 
-EcoTrack 2025 là ví dụ backend: chọn một bản ghi quan trắc trong MongoDB, lưu snapshot được kiểm dịch ở Core, tạo workflow xác minh, rồi ghi kết quả đối soát trở lại MongoDB. Adapter thuộc repo [EcoTrack 2025](https://github.com/SIU-Sirocco-2025/Eco-Track). Mã tích hợp cần nằm trong phiên bản/branch đã được bàn giao; nhánh main công khai có thể chưa chứa thay đổi đang phát triển.
+EcoTrack 2025 là ví dụ backend: chọn một bản ghi quan trắc trong MongoDB, lưu snapshot được kiểm dịch ở Core, tạo workflow xác minh, rồi ghi kết quả đối soát trở lại MongoDB. Xem [adapter EcoTrack 2025 tại bản đã kiểm](https://github.com/SIU-Sirocco-2025/Eco-Track/tree/8e6fae50bc0dbcef292f0e4401bd32addfb13f2b/integrations/sirocco).
 
 ## Chọn mức tích hợp
 
@@ -84,11 +84,11 @@ App nhận URL kết thúc bằng `/api/core/connector`, client ID và token qua
 node scripts/connector-check.mjs /path/to/myapp/manifest.json --live
 ```
 
-Lệnh kiểm credential, contract, đúng client ID, đủ capability và dependency tương ứng. Với workflow, nó gọi `engine.ready`; với tệp/scanner, `/ready` kiểm cả workflow, storage và scanner. Lệnh không tạo client, không triển khai BPMN, không tạo task/tệp. Kết quả `passed` chỉ xác nhận các bước được liệt kê; vẫn cần chạy nghiệm thu nghiệp vụ và khôi phục lỗi.
+Lệnh kiểm credential, contract, đúng client ID và đủ capability. Khi Core công bố `serviceReadiness`, lệnh xác định `requiredServices` từ scope và dùng `GET /ready/{service}`. Workflow cần Flowable. Đọc hoặc tải tệp lên cần kho tệp. Chuyển tệp đã quét cần cả kho tệp và scanner. Quét trực tiếp chỉ cần scanner. Phép kiểm kho tệp đọc metadata của hai bucket hiện có. Các bước live chỉ đọc.
 
-Khi lệnh thoát với mã 1, đọc `code` và `message` trong JSON để biết bước sửa. `missingEnvironment` liệt kê tên biến còn thiếu. `missingCapabilities` và `suggestedScopes` giúp operator đối chiếu quyền cần cấp. Công cụ không in giá trị credential hoặc nội dung lỗi từ gateway.
+Khi lệnh thoát với mã 1, đọc `code` và `message` trong JSON để biết bước sửa. `service` chỉ dịch vụ gặp lỗi. `missingEnvironment` liệt kê tên biến còn thiếu. `missingCapabilities` và `suggestedScopes` giúp operator đối chiếu quyền cần cấp. Công cụ không in giá trị credential hoặc nội dung lỗi từ gateway.
 
-Danh sách `unchecked` cho biết phần cần kiểm bằng lượt chạy riêng. Đọc được tệp BPMN trong gói chưa xác nhận định nghĩa đã được triển khai trên Core. Để kiểm việc triển khai và chạy thử, dùng [client HTTP mẫu trong sandbox](../examples/independent-client/README.md).
+Core v2 cũ vẫn dùng được. Bộ kiểm gọi `engine.ready` nếu manifest cần `workflow.read` và ghi các dịch vụ còn lại vào `unchecked`. Kết quả `passed` xác nhận các mục trong `checks`. Đối chiếu `requiredServices` với `unchecked` trước khi chạy nghiệp vụ. Để kiểm việc triển khai BPMN, quyền ghi và khôi phục lỗi, dùng [client HTTP mẫu trong sandbox](../examples/independent-client/README.md).
 
 SDK backend cũng có thể chặn token nhầm app trước lần ghi đầu:
 

@@ -31,7 +31,9 @@ export interface EvidenceStore {
   get(key: string, clean?: boolean): Promise<Buffer>;
   promote(key: string, data: Buffer): Promise<void>;
   ready(): Promise<void>;
+  checkReady?(): Promise<void>;
 }
+const buckets = ["quarantine", "clean"];
 export class ObjectStore implements EvidenceStore {
   private client: S3Client;
   constructor() {
@@ -50,7 +52,7 @@ export class ObjectStore implements EvidenceStore {
     });
   }
   async ready() {
-    for (const Bucket of ["quarantine", "clean"]) {
+    for (const Bucket of buckets) {
       try {
         await this.client.send(new HeadBucketCommand({ Bucket }));
       } catch (e) {
@@ -67,6 +69,11 @@ export class ObjectStore implements EvidenceStore {
         }
       }
     }
+  }
+  async checkReady() {
+    await Promise.all(
+      buckets.map(Bucket => this.client.send(new HeadBucketCommand({ Bucket }))),
+    );
   }
   async put(key: string, data: Buffer) {
     await this.client.send(

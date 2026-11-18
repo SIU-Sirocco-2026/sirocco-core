@@ -38,8 +38,12 @@ export interface ConnectorClientOptions {
 export class CoreConnectorClient {
   private negotiation?: Promise<void>;
   private negotiatedClientId?: string;
+  private negotiatedServiceReadiness = false;
   get clientId() {
     return this.negotiatedClientId;
+  }
+  get supportsServiceReadiness() {
+    return this.negotiatedServiceReadiness;
   }
   readonly contractVersion: "1.0" | "2.0";
   private readonly discoveryTimeout: number;
@@ -152,7 +156,10 @@ export class CoreConnectorClient {
     if (missing.length)
       throw new CoreConnectorError("CONNECTOR_CAPABILITY_MISSING",
         "Core connector is missing a required capability", undefined, false, missing);
-    if (this.contractVersion === "2.0") this.negotiatedClientId = result.clientId;
+    if (this.contractVersion === "2.0") {
+      this.negotiatedClientId = result.clientId;
+      this.negotiatedServiceReadiness = result.serviceReadiness === true;
+    }
   }
 
   async request(

@@ -18,7 +18,11 @@ import {
 } from "./connector-workflow.js";
 import { ConnectorJournal, requestOperation } from "./connector-journal.js";
 import { connectorMutation } from "./connector-command.js";
-import { scopedConnectorContract } from "./connector-contract.js";
+import {
+  CONNECTOR_SERVICES,
+  connectorServicesForScopes,
+  scopedConnectorContract,
+} from "./connector-contract.js";
 
 const objectKey = z
   .string()
@@ -35,6 +39,7 @@ export function scopedCoreConnectorRouter(
   const router = Router(),
     engine = new ConnectorWorkflow(registry, workflow),
     journal = new ConnectorJournal(registry);
+  const checkStorage = store.checkReady?.bind(store);
   router.use(async (req, res, next) => {
     const auth = req.header("Authorization") ?? "";
     if (!auth.startsWith("Bearer "))
@@ -60,12 +65,33 @@ export function scopedCoreConnectorRouter(
     res.json({
       ...scopedConnectorContract(principal(res).scopes),
       clientId: principal(res).id,
+      ...(checkStorage ? { serviceReadiness: true } : {}),
     }),
   );
   router.get("/ready", async (_req, res) => {
     await Promise.all([workflow.ready(), store.ready(), scanner.version()]);
     res.json({ status: "ready" });
   });
+  if (checkStorage) {
+    const probes = {
+      workflow: () => workflow.ready(),
+      storage: checkStorage,
+      scanner: () => scanner.version(),
+    };
+    router.get("/ready/:service", async (req, res) => {
+      const service = CONNECTOR_SERVICES.find(name => name === req.params.service);
+      if (!service)
+        throw new HttpError(404, "CONNECTOR_SERVICE_UNKNOWN", "Dịch vụ không có trong hợp đồng.");
+      if (!connectorServicesForScopes(principal(res).scopes).includes(service))
+        throw new HttpError(403, "CONNECTOR_SCOPE_DENIED", "Dịch vụ nằm ngoài quyền được cấp.");
+      try {
+        await probes[service]();
+      } catch {
+        throw new HttpError(503, "CONNECTOR_SERVICE_UNAVAILABLE", "Dịch vụ Core chưa sẵn sàng.");
+      }
+      res.json({ status: "ready", service });
+    });
+  }
   router.post("/deployments", async (req, res) => {
     const client = principal(res);
     registry.requireScope(client, "workflow.deploy");

@@ -53,6 +53,18 @@ export const SCOPED_CONNECTOR_SCOPES = [
   "objects.promote",
   "scanner.scan",
 ] as const;
+
+export const CONNECTOR_SERVICES = ["workflow", "storage", "scanner"] as const;
+export type ConnectorService = (typeof CONNECTOR_SERVICES)[number];
+
+export function connectorServicesForScopes(scopes: readonly string[]) {
+  return CONNECTOR_SERVICES.filter(service => {
+    if (service === "workflow") return scopes.some(scope => scope.startsWith("workflow."));
+    if (service === "storage") return scopes.some(scope => scope.startsWith("objects."));
+    return scopes.includes("scanner.scan") || scopes.includes("objects.promote");
+  });
+}
+
 export function scopedConnectorContract(
   scopes: readonly string[] = SCOPED_CONNECTOR_SCOPES,
 ) {

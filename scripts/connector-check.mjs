@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { checkIntegration, IntegrationCheckError } from "../dist/integration-manifest.js";
+import { checkIntegration, IntegrationCheckError, IntegrationReadinessError } from "../dist/integration-manifest.js";
 import { CoreConnectorError } from "../dist/connector-client.js";
 import { scopedConnectorContract, SCOPED_CONNECTOR_SCOPES } from "../dist/connector-contract.js";
 
@@ -24,6 +24,7 @@ const hints = new Map(Object.entries({
   CONNECTOR_CLIENT_MISMATCH: "Dùng credential được cấp cho đúng mã ứng dụng trong manifest.",
   CONNECTOR_CONTRACT_INCOMPATIBLE: "Kiểm gateway hỗ trợ hợp đồng 2.0 và Core thử chạy ở chế độ scoped.",
   CONNECTOR_CAPABILITY_MISSING: "Đối chiếu scope được cấp với các capability còn thiếu. Chỉ cấp quyền ứng dụng cần.",
+  CONNECTOR_SERVICE_UNAVAILABLE: "Kiểm dịch vụ được nêu trong service và chạy lại phép kiểm.",
 }));
 function httpHint(status) {
   if (status === 401) return "Kiểm credential đúng môi trường và chưa bị thu hồi.";
@@ -47,7 +48,9 @@ try {
 } catch (error) {
   const issues = Array.isArray(error.issues) ? error.issues : undefined;
   const httpStatus = error instanceof CoreConnectorError ? error.status : undefined;
-  const code = issues ? "MANIFEST_INVALID" : httpStatus ? `CONNECTOR_HTTP_${httpStatus}` :
+  const service = error instanceof IntegrationReadinessError ? error.service : undefined;
+  const serviceUnavailable = service && httpStatus === 503 && error.code === "CONNECTOR_SERVICE_UNAVAILABLE";
+  const code = issues ? "MANIFEST_INVALID" : httpStatus && !serviceUnavailable ? `CONNECTOR_HTTP_${httpStatus}` :
     hints.has(error.code) ? error.code : "INTEGRATION_CHECK_FAILED";
   const fields = issues?.map(issue => ({ path: issue.path.join("."), code: issue.code }));
   const missingCapabilities = error instanceof CoreConnectorError && error.missingCapabilities.length
@@ -55,7 +58,7 @@ try {
   const suggestedScopes = missingCapabilities && SCOPED_CONNECTOR_SCOPES.filter(scope =>
     scopedConnectorContract([scope]).capabilities.some(capability =>
       capability !== "operations.journal" && missingCapabilities.includes(capability)));
-  console.error(JSON.stringify({ status: "failed", code, httpStatus, fields, missingCapabilities, suggestedScopes,
+  console.error(JSON.stringify({ status: "failed", code, httpStatus, service, fields, missingCapabilities, suggestedScopes,
     ...(code === "CHECK_ENV_MISSING" ? { missingEnvironment } : {}),
     message: hints.get(code) ?? httpHint(httpStatus) ?? "Kiểm tệp BPMN theo hợp đồng hoặc xem tình trạng các dịch vụ Core." }));
   process.exitCode = 1;

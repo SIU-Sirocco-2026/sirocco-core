@@ -72,6 +72,10 @@ paths:
                         const: application-resources
                       capabilities: *a4
                       limitations: *a5
+                      serviceReadiness:
+                        type: boolean
+                        const: true
+                        description: Connector hỗ trợ kiểm riêng độ sẵn sàng của từng dịch vụ.
                       clientId:
                         type: string
                         pattern: ^[a-z][a-z0-9_-]{0,39}$
@@ -128,6 +132,53 @@ paths:
             enum:
               - "1.0"
               - "2.0"
+  /api/core/connector/ready/{service}:
+    get:
+      security:
+        - coreConnector: []
+      summary: Kiểm độ sẵn sàng của một dịch vụ connector v2
+      description: Có khi discovery công bố serviceReadiness. Một scope workflow
+        cấp quyền kiểm workflow. Một scope objects cấp quyền kiểm kho tệp.
+        scanner.scan hoặc objects.promote cấp quyền kiểm scanner. Core chỉ đọc
+        trạng thái dịch vụ được chọn và không tạo bucket.
+      parameters:
+        - in: path
+          name: service
+          required: true
+          schema:
+            type: string
+            enum: [workflow, storage, scanner]
+        - in: header
+          name: X-Core-Contract-Version
+          required: true
+          schema:
+            type: string
+            const: "2.0"
+      responses:
+        "200":
+          description: Dịch vụ đã chọn sẵn sàng
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, service]
+                properties:
+                  status:
+                    type: string
+                    const: ready
+                  service:
+                    type: string
+                    enum: [workflow, storage, scanner]
+        "401":
+          description: Credential không hợp lệ
+        "403":
+          description: CONNECTOR_SCOPE_DENIED
+        "404":
+          description: CONNECTOR_SERVICE_UNKNOWN
+        "406":
+          description: CONNECTOR_CONTRACT_UNSUPPORTED
+        "503":
+          description: CONNECTOR_SERVICE_UNAVAILABLE
   /api/core/connector/deployments:
     post:
       security:

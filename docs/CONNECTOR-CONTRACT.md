@@ -39,6 +39,8 @@ Tests exercise version negotiation, malformed/old/missing-capability discovery, 
 
 Workflow driver readiness probes only the engine (typed engine.ready in v2, management/engine in v1). The global connector /ready probe checks workflow, storage and scanner together. A scanner outage must not turn an already initialized workflow API into an unavailable workflow service; file verification remains pending until its scanner recovers.
 
+Khi discovery scoped v2 công bố `serviceReadiness: true`, ứng dụng có thể gọi `GET /ready/{service}` bằng credential và header phiên bản 2.0. Scope `workflow.*` cho phép kiểm `workflow`, scope `objects.*` cho phép kiểm `storage`, còn `scanner.scan` hoặc `objects.promote` cho phép kiểm `scanner`. Phản hồi thành công là `{ "status": "ready", "service": "<service>" }`. Core trả 403 khi thiếu quyền kiểm dịch vụ và 503 với mã `CONNECTOR_SERVICE_UNAVAILABLE` khi dịch vụ chưa sẵn sàng. Phép kiểm kho tệp chỉ đọc metadata của bucket đã có. `/ready` tiếp tục kiểm cả ba dịch vụ. Với Core v2 cũ, ứng dụng có `workflow.read` có thể gọi `engine.ready`. Bộ kiểm ghi các trạng thái riêng chưa kiểm vào `unchecked`.
+
 ## Scoped operation journal
 
 Core v2 records a request hash and authenticated application identity before each deploy, process start, task mutation, upload and promotion. A caller can supply a stable X-Core-Operation-Id for retries. When it supplies a SchoolOps outbox command ID, reported actor ID and revision, all three headers are required. Core records the actor as a claim from the authenticated application.
