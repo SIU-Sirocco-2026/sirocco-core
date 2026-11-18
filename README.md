@@ -20,7 +20,7 @@ Cấu hình local mặc định dùng gateway `http://localhost:8088` và Identi
 
 Identity có cấu hình demo tương thích SchoolOps. Tài khoản mẫu và password grant chỉ phục vụ diễn tập local. Giữ `.env`, cấu hình sinh và credential connector ở nơi riêng. Connector v2 cấp scope cho từng ứng dụng server và kiểm quyền đối với definition, process, task và tệp. Các ứng dụng gọi cùng hợp đồng typed HTTP. Xem [hợp đồng connector](docs/CONNECTOR-CONTRACT.md), [client độc lập](examples/independent-client/README.md) và [di trú từ v1](docs/CONNECTOR-MIGRATION.md). Bản clone này được tách từ `packages/core` tại SchoolOps commit `b654b46a4db7c43660a3c44902953247d3756f90`. Hạ tầng và client mẫu được đưa sang từ cùng commit.
 
-Giấy phép [Apache-2.0](LICENSE). Xem [NOTICE](NOTICE).
+Xem [lịch sử thay đổi](CHANGELOG.md), giấy phép [Apache-2.0](LICENSE) và [NOTICE](NOTICE).
 
 ## Đóng gói cho SchoolOps
 
