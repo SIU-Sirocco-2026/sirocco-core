@@ -1,5 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 openapi: 3.1.0
+externalDocs:
+  description: Hợp đồng dịch vụ bản ghi có cấu trúc, schema, phiên bản và chứng cứ
+  url: ./STRUCTURED-RECORDS.md
 info:
   title: Sirocco Core API
   version: 0.1.0-rc.9
@@ -139,7 +142,8 @@ paths:
       summary: Kiểm độ sẵn sàng của một dịch vụ connector v2
       description: Có khi discovery công bố serviceReadiness. Một scope workflow
         cấp quyền kiểm workflow. Một scope objects cấp quyền kiểm kho tệp.
-        scanner.scan hoặc objects.promote cấp quyền kiểm scanner. Core chỉ đọc
+        scanner.scan hoặc objects.promote cấp quyền kiểm scanner. Một scope
+        records cấp quyền kiểm dịch vụ bản ghi. Core chỉ đọc
         trạng thái dịch vụ được chọn và không tạo bucket.
       parameters:
         - in: path
