@@ -18,10 +18,28 @@ export class CoreConnectorError extends Error {
     public readonly status?: number,
     public readonly retryable = false,
     public readonly missingCapabilities: readonly string[] = [],
+    public readonly retryAfterMs?: number,
   ) {
     super(message);
     this.name = "CoreConnectorError";
   }
+}
+
+function connectorRetryDelay(response: Response): number | undefined {
+  const now = Date.now();
+  const retryAfter = response.headers.get("Retry-After") ?? "";
+  const delay = /^\d+$/.test(retryAfter)
+    ? Number(retryAfter) * 1000
+    : Math.max(0, Date.parse(retryAfter) - now);
+  const valid = (ms: number) =>
+    Number.isSafeInteger(ms) && ms <= 8640000000000000 - now;
+  if (valid(delay)) return delay;
+
+  // APISIX báo số giây còn lại của hạn mức trên phản hồi 429.
+  const reset = response.headers.get("X-RateLimit-Reset") ?? "";
+  const resetDelay = Math.ceil(Number(reset) * 1000);
+  if (response.status === 429 && /^\d+(?:\.\d+)?$/.test(reset) && valid(resetDelay))
+    return resetDelay;
 }
 
 export interface ConnectorClientOptions {
@@ -231,6 +249,8 @@ export class CoreConnectorClient {
         signal,
       });
       if (!response.ok) {
+        const retryable = response.status === 429 || response.status >= 500;
+        const retryAfterMs = retryable ? connectorRetryDelay(response) : undefined;
         // Never relay arbitrary upstream text: it may contain secrets or proxy diagnostics.
         let code = "CONNECTOR_HTTP_" + response.status;
         try {
@@ -248,7 +268,9 @@ export class CoreConnectorClient {
           code,
           "Core connector HTTP " + response.status,
           response.status,
-          response.status === 429 || response.status >= 500,
+          retryable,
+          undefined,
+          retryAfterMs,
         );
       }
       if (binary) return Buffer.from(await response.arrayBuffer());

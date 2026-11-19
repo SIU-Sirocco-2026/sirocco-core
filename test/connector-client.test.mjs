@@ -199,6 +199,35 @@ test("lost mutation response is one ambiguous effect; SDK never replays it", asy
   );
 });
 
+test("SDK thông báo thời gian chờ của gateway và ưu tiên Retry-After", async () => {
+  const replies = [
+    { status: 429, headers: { "X-RateLimit-Reset": "59.26" }, delay: 59260 },
+    { status: 429, headers: { "Retry-After": "0", "X-RateLimit-Reset": "53" }, delay: 0 },
+    { status: 429, headers: { "Retry-After": "invalid", "X-RateLimit-Reset": "3" }, delay: 3000 },
+    { status: 429, headers: { "X-RateLimit-Reset": "99999999999999" }, delay: undefined },
+    { status: 503, headers: { "Retry-After": "7" }, delay: 7000 },
+    { status: 503, headers: { "X-RateLimit-Reset": "53" }, delay: undefined },
+    { status: 403, headers: { "Retry-After": "7" }, delay: undefined },
+  ];
+  let index = 0;
+  await fixture(
+    (req, res) => {
+      if (req.url.endsWith("/contract")) return json(res, connectorContract());
+      const { status, headers } = replies[index++];
+      res.writeHead(status, headers).end("{}");
+    },
+    async (client, requests) => {
+      for (const { status, delay } of replies)
+        await assert.rejects(client.request("/workflow", {}), (error) => {
+          assert.equal(error.status, status);
+          assert.equal(error.retryAfterMs, delay);
+          return true;
+        });
+      assert.equal(requests.length, replies.length + 1);
+    },
+  );
+});
+
 test("caller cannot redirect requests or override credential and version", async () => {
   await fixture(
     (_req, res) => json(res, connectorContract()),

@@ -31,7 +31,7 @@ V2 logical object keys are immutable by checksum and resolve inside the authenti
 
 connector-client, connector-workflow-client and connector-evidence-client are backend SDK modules in the Core package. They contain no SchoolOps policy. RemoteFlowable preserves the v1 driver and translates its supported method calls into typed v2 operations without engine credentials. RemoteEvidenceStore and RemoteVirusScanner use the connector alone. SchoolOps selects CORE_CONTRACT_VERSION explicitly (default 1.0 for existing pairs).
 
-The SDK exposes CoreConnectorError with code, optional HTTP status and retryable. 401/403/409 and input errors differ from timeout, transport failure, 429 and 5xx. retryable is a classification, not permission to replay a mutation: the SDK never retries writes automatically. Errors omit upstream diagnostic text and credentials. Durable command identifiers, full reconciliation receipts and migration of existing resources are additional gates tracked in the execution plan; they are not claimed complete by discovery or the ownership test.
+The SDK exposes `CoreConnectorError` with `code`, optional HTTP `status`, `retryable` and optional `retryAfterMs`. For 429 and 5xx responses it reads `Retry-After` in seconds or as an HTTP date. For a 429 without a valid `Retry-After`, the bundled APISIX gateway reports the remaining window in seconds as `X-RateLimit-Reset`. Clients behind a different gateway should use `Retry-After` or retain the bundled header semantics. The application schedules retries and keeps the original operation ID and payload. The SDK issues each write once. Errors omit upstream diagnostic text and credentials.
 
 ## Validation scope
 
