@@ -117,7 +117,7 @@ export class CoreConnectorClient {
     this.capabilities =
       options.requiredCapabilities ??
       (this.contractVersion === "2.0"
-        ? scopedConnectorContract().capabilities
+        ? scopedConnectorContract().capabilities.filter(capability => !capability.startsWith("records."))
         : connectorContract().capabilities);
   }
 
@@ -188,7 +188,8 @@ export class CoreConnectorClient {
   ) {
     if (
       (!/^\/[a-z][a-z0-9/-]*$/.test(path) &&
-        !/^\/operations\/[a-zA-Z0-9_-]{16,100}$/.test(path)) ||
+        !/^\/operations\/[a-zA-Z0-9_-]{16,100}$/.test(path) &&
+        !/^\/records\/[a-z0-9_-]+(?:\/[a-z0-9_-]+)*(?:\?(?:after|before)=[a-z0-9_-]+)?$/.test(path)) ||
       path.includes("//")
     )
       throw new CoreConnectorError(

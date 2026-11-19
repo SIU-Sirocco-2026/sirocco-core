@@ -9,6 +9,7 @@ import { ClamScanner } from "./scanner.js";
 import { coreConnectorRouter } from "./core-connector.js";
 
 import { scopedCoreConnectorRouter } from "./scoped-connector.js";
+import { migrateConnectorRecords } from "./connector-records.js";
 import {
   ConnectorRegistry,
   migrateConnectorRegistry,
@@ -38,7 +39,12 @@ async function initialize() {
   initializing = true;
   try {
     await migrate(
-      connectorMode === "scoped" ? { configure: migrateConnectorRegistry } : {},
+      connectorMode === "scoped" ? {
+        configure: async db => {
+          await migrateConnectorRegistry(db);
+          await migrateConnectorRecords(db);
+        },
+      } : {},
     );
     if (connectorMode === "legacy") await assertLegacyConnectorIsolated(pool);
     await store.ready();

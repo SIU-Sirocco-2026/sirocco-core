@@ -4,17 +4,8 @@ import { createHash } from "node:crypto";
 import type pg from "pg";
 import { z } from "zod";
 import { HttpError } from "./errors.js";
-export const connectorScopes = [
-  "workflow.read",
-  "workflow.deploy",
-  "workflow.start",
-  "workflow.complete",
-  "workflow.assign",
-  "objects.read",
-  "objects.write",
-  "objects.promote",
-  "scanner.scan",
-] as const;
+import { SCOPED_CONNECTOR_SCOPES } from "./connector-contract.js";
+export const connectorScopes = SCOPED_CONNECTOR_SCOPES;
 const clientSchema = z
   .object({
     id: z.string().regex(/^[a-z][a-z0-9_-]{0,39}$/),
@@ -110,6 +101,27 @@ export class ConnectorRegistry {
         "CONNECTOR_SCOPE_DENIED",
         "Connector operation is outside the granted scope.",
       );
+  }
+  async transaction<T>(client: ConnectorPrincipal, job: (db: pg.PoolClient) => Promise<T>) {
+    const db = await this.pool.connect();
+    let discard = false;
+    try {
+      await db.query("BEGIN");
+      const grant = await db.query(
+        "SELECT 1 FROM connector_clients WHERE id=$1 AND enabled AND scopes @> $2::text[] AND credential_hash=$3 FOR SHARE",
+        [client.id, client.scopes, client.credentialHash],
+      );
+      if (!grant.rowCount)
+        throw new HttpError(401, "INVALID_CONNECTOR", "Credential đã bị thu hồi hoặc thay đổi.");
+      const result = await job(db);
+      await db.query("COMMIT");
+      return result;
+    } catch (error) {
+      try { await db.query("ROLLBACK"); } catch { discard = true; }
+      throw error;
+    } finally {
+      db.release(discard);
+    }
   }
   async enabled(client: ConnectorPrincipal) {
     const result = await this.database.query(

@@ -18,6 +18,7 @@ import {
 } from "./connector-workflow.js";
 import { ConnectorJournal, requestOperation } from "./connector-journal.js";
 import { connectorMutation } from "./connector-command.js";
+import { connectorRecordsRouter } from "./connector-records.js";
 import {
   CONNECTOR_SERVICES,
   connectorServicesForScopes,
@@ -72,11 +73,12 @@ export function scopedCoreConnectorRouter(
     await Promise.all([workflow.ready(), store.ready(), scanner.version()]);
     res.json({ status: "ready" });
   });
-  if (checkStorage) {
+  {
     const probes = {
       workflow: () => workflow.ready(),
       storage: checkStorage,
       scanner: () => scanner.version(),
+      records: () => registry.database.query("SELECT 1 FROM connector_record_versions LIMIT 0"),
     };
     router.get("/ready/:service", async (req, res) => {
       const service = CONNECTOR_SERVICES.find(name => name === req.params.service);
@@ -85,13 +87,16 @@ export function scopedCoreConnectorRouter(
       if (!connectorServicesForScopes(principal(res).scopes).includes(service))
         throw new HttpError(403, "CONNECTOR_SCOPE_DENIED", "Dịch vụ nằm ngoài quyền được cấp.");
       try {
-        await probes[service]();
+        const probe = probes[service];
+        if (!probe) throw new Error("Thiếu phép kiểm dịch vụ.");
+        await probe();
       } catch {
         throw new HttpError(503, "CONNECTOR_SERVICE_UNAVAILABLE", "Dịch vụ Core chưa sẵn sàng.");
       }
       res.json({ status: "ready", service });
     });
   }
+  router.use("/records", connectorRecordsRouter(registry));
   router.post("/deployments", async (req, res) => {
     const client = principal(res);
     registry.requireScope(client, "workflow.deploy");

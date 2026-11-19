@@ -2,6 +2,8 @@
 
 Core has two explicit deployment modes at the same connector URL. Authentication always precedes version and scope checks. User roles, case visibility and approval policy belong to the calling application. Actor information supplied by a caller is not independent end-user authentication by Core.
 
+Connector v2 cung cấp [dịch vụ bản ghi có schema và lịch sử phiên bản](STRUCTURED-RECORDS.md) cho client có phạm vi `records.*`.
+
 | Mode | Version | Credential and resources | Client |
 | --- | --- | --- | --- |
 | legacy (default) | 1.0 | One trusted server token, legacy object prefix and bounded engine proxy | Frozen v1 driver, including existing deployments |

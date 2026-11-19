@@ -9,7 +9,7 @@ import {
 } from "./connector-registry.js";
 import { connectorHash } from "./connector-workflow.js";
 
-const operationId = z.string().regex(/^[a-zA-Z0-9_-]{16,100}$/);
+export const CONNECTOR_OPERATION_ID = z.string().regex(/^[a-zA-Z0-9_-]{16,100}$/);
 const revision = z
   .string()
   .regex(/^[1-9][0-9]{0,9}$/)
@@ -46,7 +46,7 @@ export type JournalEntry = {
 };
 
 export function requestOperation(header: (name: string) => string | undefined) {
-  const id = operationId.parse(header("X-Core-Operation-Id") ?? randomUUID());
+  const id = CONNECTOR_OPERATION_ID.parse(header("X-Core-Operation-Id") ?? randomUUID());
   const fields = {
     commandId: header("X-Core-Command-Id"),
     actorId: header("X-Core-Actor-Id"),
@@ -190,7 +190,7 @@ export class ConnectorJournal {
   }
 
   async status(client: ConnectorPrincipal, id: string) {
-    const parsed = operationId.parse(id);
+    const parsed = CONNECTOR_OPERATION_ID.parse(id);
     const row = (
       await this.registry.database.query(
         'SELECT operation_id AS "operationId",action,request_hash AS "requestHash",command_id AS "commandId",reported_actor_id AS "reportedActorId",reported_revision AS "reportedRevision",resource,state,created_at AS "createdAt",finished_at AS "finishedAt",error_code AS "errorCode" FROM connector_operations WHERE client_id=$1 AND operation_id=$2',

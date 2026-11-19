@@ -147,7 +147,7 @@ paths:
           required: true
           schema:
             type: string
-            enum: [workflow, storage, scanner]
+            enum: [workflow, storage, scanner, records]
         - in: header
           name: X-Core-Contract-Version
           required: true
@@ -168,7 +168,7 @@ paths:
                     const: ready
                   service:
                     type: string
-                    enum: [workflow, storage, scanner]
+                    enum: [workflow, storage, scanner, records]
         "401":
           description: Credential không hợp lệ
         "403":

@@ -52,15 +52,19 @@ export const SCOPED_CONNECTOR_SCOPES = [
   "objects.write",
   "objects.promote",
   "scanner.scan",
+  "records.schema",
+  "records.read",
+  "records.write",
 ] as const;
 
-export const CONNECTOR_SERVICES = ["workflow", "storage", "scanner"] as const;
+export const CONNECTOR_SERVICES = ["workflow", "storage", "scanner", "records"] as const;
 export type ConnectorService = (typeof CONNECTOR_SERVICES)[number];
 
 export function connectorServicesForScopes(scopes: readonly string[]) {
   return CONNECTOR_SERVICES.filter(service => {
     if (service === "workflow") return scopes.some(scope => scope.startsWith("workflow."));
     if (service === "storage") return scopes.some(scope => scope.startsWith("objects."));
+    if (service === "records") return scopes.some(scope => scope.startsWith("records."));
     return scopes.includes("scanner.scan") || scopes.includes("objects.promote");
   });
 }
@@ -78,6 +82,9 @@ export function scopedConnectorContract(
     "objects.write": ["objects.quarantine"],
     "objects.promote": ["objects.promote.verified", "objects.scan.receipt"],
     "scanner.scan": ["scanner.scan"],
+    "records.schema": ["records.schema.publish"],
+    "records.read": ["records.versions.read"],
+    "records.write": ["records.versions.append"],
   };
   return {
     contract: "sirocco.connector",
