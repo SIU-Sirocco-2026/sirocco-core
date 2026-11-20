@@ -2,9 +2,11 @@
 // See LICENSE and NOTICE in the repository root.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { root, run, compose, docker, sourceRevision } from "./ops-lib.mjs";
-export function evidenceContext() {
-  const sourceSha = sourceRevision();
+import { root, compose, docker } from "./ops-lib.mjs";
+import { startupRevision } from "./startup-revision.mjs";
+export async function evidenceContext() {
+  const revision = await startupRevision();
+  const sourceDirty = revision.endsWith("-dirty");
   const version = JSON.parse(
     readFileSync(join(root, "package.json"), "utf8"),
   ).version;
@@ -18,9 +20,9 @@ export function evidenceContext() {
       : "missing";
   }
   return {
-    sourceSha,
+    sourceSha: revision.replace(/-dirty$/, ""),
     version,
-    sourceDirty: Boolean(run("git", ["status", "--porcelain"]).trim()),
+    sourceDirty,
     runtimeRevisions,
   };
 }

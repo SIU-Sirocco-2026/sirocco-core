@@ -149,7 +149,7 @@ export const png = Buffer.from(
   "base64",
 );
 export async function recorder(name) {
-  const provenance = evidenceContext();
+  const provenance = await evidenceContext();
   const results = [];
   async function check(title, fn) {
     try {
