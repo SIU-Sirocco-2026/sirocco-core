@@ -27,7 +27,14 @@ try {
   const name = `sirocco-core-${pkg.version}.tgz`;
   await mkdir(source);
   await mkdir(artifacts);
-  run("git", ["archive", "--format=tar", "-o", archive, revision]);
+  run("git", [
+    "archive",
+    "--format=tar",
+    `--add-virtual-file=SOURCE-REVISION:${revision}\n`,
+    "-o",
+    archive,
+    revision,
+  ]);
   run("tar", ["-xf", archive, "-C", source]);
   // Build and pack inside the same pinned Linux image on every host.
   // Git archive supplies the committed line endings. No host secrets enter it.
