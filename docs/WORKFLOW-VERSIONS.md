@@ -19,6 +19,8 @@ Phép thử này kiểm việc ghim definition ID qua một lần triển khai. 
 
 Giữ cấu hình phiên bản cùng bản sao dữ liệu. Với ứng dụng tích hợp, snapshot nhất quán gồm database ứng dụng, journal và workflow Core, kho tệp và cấu hình Identity cần phục hồi. Tạm dừng writer khi dùng cold backup.
 
+Khi bảo trì PostgreSQL trong stack Core, dùng `docker compose restart postgres` với đúng project và các tệp Compose đang chạy. Compose khởi động lại Keycloak theo quan hệ phụ thuộc để tạo lại kết nối DB. Healthcheck Keycloak dùng mã HTTP 200 từ điểm kiểm readiness có kiểm kết nối DB. Sau khi các dịch vụ healthy, mở phiên trình duyệt mới để kiểm đăng nhập và đọc lại hồ sơ. Quan hệ restart của Compose áp dụng cho thao tác có chủ đích qua Compose. [Docker Compose](https://docs.docker.com/compose/how-tos/startup-order/) · [Keycloak health checks](https://www.keycloak.org/server/health).
+
 Khi phục hồi vào môi trường thử riêng, kiểm process/task ID, definition ID, trạng thái đang chờ, revision và checksum chứng cứ tại mốc backup. Sau đó dùng credential và người xử lý phù hợp để tiếp tục công việc rồi đối soát kết quả. Xem hướng dẫn mã hóa tệp backup trong BACKUP-FILE.md.
 
 Trong ca EcoTrack đã diễn tập, hồ sơ v2 chờ người gửi bổ sung. Bản phục hồi giữ nguyên process ID, task ID, definition ID, revision và mã băm của hai chứng cứ đã có. Nhóm thử gửi bổ sung và xác minh trên bản phục hồi qua connector có quyền hẹp, đọc được kết quả trong MongoDB và kiểm đủ bốn tệp chứng cứ cuối. Hồ sơ nguồn vẫn chờ bổ sung. Kết quả này áp dụng cho dữ liệu tại mốc sao lưu khi đã dừng writer.

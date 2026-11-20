@@ -21,7 +21,7 @@ const fields = z.record(fieldName, field).refine(value => {
   const count = Object.keys(value).length;
   return count > 0 && count <= 32;
 });
-const schemaInput = z.strictObject({ version, fields, requireEvidence: z.boolean().default(false) });
+export const recordSchemaInput = z.strictObject({ version, fields, requireEvidence: z.boolean().default(false) });
 const evidenceLink = z.strictObject({
   completionOperationId: CONNECTOR_OPERATION_ID,
   processId: z.string().min(1).max(255).regex(/^[a-zA-Z0-9_.:-]+$/),
@@ -146,7 +146,7 @@ export function connectorRecordsRouter(registry: ConnectorRegistry): Router {
   router.post("/schemas/:collection", async (req, res) => {
     const client = owner(res.locals, "records.schema");
     const collection = name.parse(req.params.collection);
-    const input = schemaInput.parse(req.body);
+    const input = recordSchemaInput.parse(req.body);
     const result = await registry.transaction(client, async db => {
       await txLock(db, client.id, "schema", collection);
       const latest = (await db.query<PublishedSchema>(

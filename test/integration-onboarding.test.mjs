@@ -25,6 +25,39 @@ test("manifest từ chối secret, scope lạ/lặp, legacy và đường dẫn 
     assert.equal(integrationManifestSchema.safeParse({ ...manifest, ...change }).success, false);
 });
 
+test("kế hoạch chỉ thêm quyền triển khai BPMN trong bước cài đặt", async () => {
+  const { stdout } = await promisify(execFile)(process.execPath,
+    ["scripts/connector-check.mjs", "examples/independent-client/manifest.json", "--plan"],
+    { env: { ...process.env, CORE_API_URL: "http://127.0.0.1:1", CORE_CONNECTOR_TOKEN: "" }, timeout: 7000 });
+  const { mode, manifest, plan } = JSON.parse(stdout);
+  assert.equal(mode, "offline");
+  assert.deepEqual(plan.scopes.atRuntime, manifest.requiredScopes);
+  assert.deepEqual(plan.scopes.duringSetup, [...manifest.requiredScopes, "workflow.deploy"]);
+  assert.equal(plan.steps.at(-1), "restrict-to-runtime-scopes");
+});
+
+test("xem trước nâng schema phân biệt trường tùy chọn và thay đổi cần rà writer", async t => {
+  const dir = await mkdtemp(join(tmpdir(), "sirocco-schema-impact-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const current = join(dir, "current.json"), proposed = join(dir, "proposed.json");
+  const fields = { outcome: { type: "string", required: true } };
+  const extra = { note: { type: "string", required: false } };
+  await writeFile(current, JSON.stringify({ version: 1, fields }));
+  const preview = async schema => {
+    await writeFile(proposed, JSON.stringify(schema));
+    const { stdout } = await promisify(execFile)(process.execPath,
+      ["scripts/record-schema-impact.mjs", current, proposed], { timeout: 7000 });
+    return JSON.parse(stdout);
+  };
+  assert.equal((await preview({ version: 2, fields: { ...fields, ...extra } })).requiresWriterReview, false);
+  const breaking = await preview({ version: 2,
+    fields: { outcome: { type: "integer", required: true }, ...extra }, requireEvidence: true });
+  assert.equal(breaking.requiresWriterReview, true);
+  assert.deepEqual(breaking.differences.filter(row => row.requiresReview).map(row => row.action),
+    ["type-changed", "evidence-requirement-changed"]);
+  await assert.rejects(preview({ version: 1, fields }), error => error.code === 1);
+});
+
 test("CLI chẩn đoán cấu hình, quyền và phiên bản mà không gửi thao tác ghi", async t => {
   const dir = await mkdtemp(join(tmpdir(), "sirocco-diagnostics-"));
   t.after(() => rm(dir, { recursive: true, force: true }));

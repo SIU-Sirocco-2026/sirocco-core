@@ -62,6 +62,8 @@ node scripts/connector-check.mjs /path/to/myapp/manifest.json
 
 Lệnh kiểm manifest và BPMN, chưa gọi mạng. BPMN được hỗ trợ gồm một process executable, start/end, user task, sequence flow và exclusive gateway. Xem [hợp đồng](CONNECTOR-CONTRACT.md) để biết giới hạn biểu thức. Workflow riêng không đòi sửa mã Core.
 
+Thêm `--plan` để lấy kế hoạch JSON do Core tạo từ manifest. Kế hoạch ghi hash của manifest và BPMN, dịch vụ cần chạy, scope khi cài và scope khi vận hành. Nếu workflow cần quyền triển khai riêng, kế hoạch thêm `workflow.deploy` vào bước cài và ghi rõ scope bàn giao. Operator đối chiếu kế hoạch với client đang có trước khi cấp quyền. Lệnh chỉ đọc các tệp trong gói.
+
 ### 2. Quản trị Core cấp client
 
 Sinh credential ngẫu nhiên ít nhất 32 ký tự, lưu trong secret store hoặc môi trường server. Ví dụ Node.js dùng `randomBytes(32)` để tạo 256 bit ngẫu nhiên. Token không truyền trong tham số dòng lệnh, manifest hoặc mã frontend.

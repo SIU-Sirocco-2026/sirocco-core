@@ -42,6 +42,8 @@ Gửi `POST /records/inventory/stock-24` với `X-Core-Operation-Id` do app tạ
 
 Core trả `recordKey`, `version`, `schemaVersion`, `data`, `evidence` và `recordedAt`. Dùng `expectedVersion: 1` để bổ sung phiên bản 2. `version` là thứ tự commit. `schemaVersion` xác định quy tắc kiểm tại lúc ghi. Khi mất phản hồi, gửi cùng operation ID, đường dẫn và body. Core trả phiên bản gốc kể cả sau khi bản ghi có phiên bản mới. Core trả 409 khi cùng ID đã ghi với dữ liệu khác, 412 khi lệnh mới dùng phiên bản cũ và 422 khi dữ liệu sai schema.
 
+Trước khi công bố schema mới, chạy `node scripts/record-schema-impact.mjs CURRENT.json PROPOSED.json` từ bản Core đã build. Hai tệp dùng cùng định dạng với API công bố schema. Kết quả đánh dấu trường bị xóa hoặc đổi kiểu, yêu cầu trường mới và thay đổi điều kiện chứng cứ để người viết adapter kiểm lại. Lệnh đọc tệp và dùng cùng bộ kiểm schema của Core. Ứng dụng giữ nguyên `schemaVersion` khi đọc các phiên bản đã ghi và chọn lúc chuyển writer sang schema mới.
+
 Danh sách và lịch sử trả tối đa 20 mục với `next` làm mốc trang kế. Bộ lọc chỉ xét phiên bản hiện hành và so sánh cùng kiểu JSON. Lịch sử trả bản mới nhất trước. Mỗi trang phản ánh dữ liệu lúc truy vấn. Các phiên bản cũ vẫn truy cập được theo số phiên bản.
 
 ## Tham chiếu tác vụ và tệp

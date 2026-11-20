@@ -4,7 +4,7 @@ import { CoreConnectorError } from "../dist/connector-client.js";
 import { scopedConnectorContract, SCOPED_CONNECTOR_SCOPES } from "../dist/connector-contract.js";
 
 const hints = new Map(Object.entries({
-  CHECK_USAGE: "Chạy node scripts/connector-check.mjs manifest.json [--live].",
+  CHECK_USAGE: "Chạy node scripts/connector-check.mjs manifest.json [--live|--plan].",
   CHECK_ENV_MISSING: "Đặt các biến môi trường được liệt kê trong terminal backend rồi chạy lại.",
   MANIFEST_INVALID_JSON: "Sửa cú pháp tệp manifest JSON rồi chạy lại.",
   MANIFEST_INVALID: "Sửa các trường manifest được liệt kê theo hướng dẫn tích hợp.",
@@ -38,13 +38,28 @@ const [path, mode, ...extra] = process.argv.slice(2);
 const missingEnvironment = mode === "--live"
   ? ["CORE_API_URL", "CORE_CONNECTOR_TOKEN"].filter(name => !process.env[name]?.trim()) : [];
 try {
-  if (!path || extra.length || (mode && mode !== "--live"))
+  if (!path || extra.length || (mode && !["--live", "--plan"].includes(mode)))
     throw new IntegrationCheckError("CHECK_USAGE");
   if (missingEnvironment.length) throw new IntegrationCheckError("CHECK_ENV_MISSING");
-  const report = await checkIntegration(path, mode ? {
+  const report = await checkIntegration(path, mode === "--live" ? {
     url: process.env.CORE_API_URL, token: process.env.CORE_CONNECTOR_TOKEN,
   } : undefined);
-  console.log(JSON.stringify(report, null, 2));
+  const runtimeScopes = report.manifest.requiredScopes;
+  const deploymentScopes = report.workflow && !runtimeScopes.includes("workflow.deploy")
+    ? [...runtimeScopes, "workflow.deploy"] : runtimeScopes;
+  const plan = mode === "--plan" ? {
+    schema: "sirocco.integration-plan@1",
+    clientId: report.manifest.id,
+    version: report.manifest.version,
+    manifestSha256: report.manifestSha256,
+    workflow: report.workflow,
+    requiredServices: report.requiredServices,
+    scopes: { duringSetup: deploymentScopes, atRuntime: runtimeScopes },
+    steps: report.workflow
+      ? ["approve-client-scopes", "verify-connector", "deploy-and-store-definition-id", "restrict-to-runtime-scopes"]
+      : ["approve-client-scopes", "verify-connector"],
+  } : undefined;
+  console.log(JSON.stringify({ ...report, plan }, null, 2));
 } catch (error) {
   const issues = Array.isArray(error.issues) ? error.issues : undefined;
   const httpStatus = error instanceof CoreConnectorError ? error.status : undefined;
