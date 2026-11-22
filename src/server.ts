@@ -7,6 +7,9 @@ import { Flowable } from "./workflow.js";
 import { ObjectStore } from "./storage.js";
 import { ClamScanner } from "./scanner.js";
 import { coreConnectorRouter } from "./core-connector.js";
+import { Router } from "express";
+import { identityAdminRouter, migrateIdentityAdmin } from "./identity-admin.js";
+import { KeycloakIdentityProvider } from "./identity-provider.js";
 
 import { scopedCoreConnectorRouter } from "./scoped-connector.js";
 import {
@@ -38,7 +41,7 @@ async function initialize() {
   initializing = true;
   try {
     await migrate(
-      connectorMode === "scoped" ? { configure: migrateConnectorRegistry } : {},
+      connectorMode === "scoped" ? { configure: async db => { await migrateConnectorRegistry(db); await migrateIdentityAdmin(db); } } : {},
     );
     if (connectorMode === "legacy") await assertLegacyConnectorIsolated(pool);
     await store.ready();
@@ -57,6 +60,7 @@ async function initialize() {
 }
 const app = createApp({
   coreOnly: true,
+  business: connectorMode === "scoped" ? Router().use("/identity-admin", identityAdminRouter(pool, new KeycloakIdentityProvider(), issuer)) : undefined,
   connector:
     connectorMode === "scoped"
       ? scopedCoreConnectorRouter(

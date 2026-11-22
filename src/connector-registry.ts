@@ -5,6 +5,7 @@ import type pg from "pg";
 import { z } from "zod";
 import { HttpError } from "./errors.js";
 export const connectorScopes = [
+  "identity.manage",
   "workflow.read",
   "workflow.deploy",
   "workflow.start",

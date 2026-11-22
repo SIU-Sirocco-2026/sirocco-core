@@ -31,7 +31,7 @@ console.log(
       "scripts/connector-client.mjs",
       "register",
       link.CORE_CONNECTOR_CLIENT_ID,
-      "workflow.read,workflow.deploy,workflow.start,workflow.complete,workflow.assign,objects.read,objects.write,objects.promote,scanner.scan",
+      "workflow.read,workflow.deploy,workflow.start,workflow.complete,workflow.assign,objects.read,objects.write,objects.promote,scanner.scan" + (link.CORE_IDENTITY_ADMIN_ENABLED === "true" ? ",identity.manage" : ""),
     ],
     {
       env: {
