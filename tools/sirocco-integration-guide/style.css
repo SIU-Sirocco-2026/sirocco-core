@@ -109,7 +109,7 @@ summary{cursor:pointer;font-weight:700;color:#194f83;padding:7px 0}
 .diagram[data-webgl] .diagram-fallback{display:none}
 .diagram-fallback{position:absolute;inset:0;display:flex;justify-content:space-around;align-items:center}
 .diagram-fallback::before{content:"";position:absolute;width:70%;height:1px;background:#75a5cf}
-.diagram-fallback i{position:relative;width:34px;height:34px;border:1px solid #9fc8f4;border-radius:8px;background:#235483;transform:rotate(-12deg);box-shadow:0 4px 12px #10294466}
+.diagram-fallback i{position:relative;width:34px;height:34px;border:1px solid #9fc8f4;border-radius:8px;background:#235483;transform:rotate(-12deg);box-shadow:0 4px 12px #0004}
 .diagram-fallback i:nth-child(2){border-radius:12px;transform:rotate(20deg);background:#356b9c}
 .diagram[data-state="passed"] .diagram-fallback i,.diagram[data-state="done"] .diagram-fallback i{background:#237d73;border-color:#9be8d2}
 .route{list-style:none;padding:0 0 16px;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;

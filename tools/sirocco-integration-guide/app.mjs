@@ -221,7 +221,7 @@ function renderResults() {
   }
   if (receipt) {
     const version = receipt.revision ? 'Core ' + receipt.revision.slice(0, 12) : 'Chưa xác minh phiên bản Core';
-    container.append(element('p', version + ' · ' + new Date(receipt.checkedAt).toLocaleString('vi-VN'), 'note'));
+    container.append(element('p', 'Theo biên nhận · ' + version + ' · ' + new Date(receipt.checkedAt).toLocaleString('vi-VN'), 'note'));
   }
   $('clear-receipt').hidden = !receipt;
   diagram();
