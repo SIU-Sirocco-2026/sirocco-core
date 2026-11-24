@@ -2,6 +2,14 @@
 
 Sirocco Core cung cấp Identity/SSO, API Gateway, PostgreSQL, kho tệp SeaweedFS, kiểm dịch ClamAV và workflow Flowable cho ứng dụng gọi qua HTTP. Repo này build API và worker Foundation độc lập. SchoolOps chạy trong deployment riêng.
 
+## Bản kiểm OLP 2026
+
+[Bản phát hành thử `olp-2026-rc.1`](https://github.com/SIU-Sirocco-2026/sirocco-core/releases/tag/olp-2026-rc.1) ghim Core `4b366c1` đã chạy cùng EcoTrack `504859d` và một client Python độc lập. [Hướng dẫn OLP](docs/OLP-2026.md) dẫn từ gói nguồn đến bước chạy Core headless, khôi phục đúng bản EcoTrack và đối chiếu kết quả.
+
+EcoTrack dùng Core để xác minh bản chụp PM2.5 tổng hợp và xử lý một phản ánh qua hai vai. Sau khi Core đã ghi nhưng EcoTrack mất phản hồi, app khởi động lại và hiển thị kết luận trên đúng phiếu. Client Python kết nối với credential riêng và hoàn tất một tác vụ. Một ca riêng kiểm ghi hai phiên bản của bản ghi cấu trúc qua Gateway.
+
+## Chạy Core
+
 Để kết nối phần mềm khác, đọc [hướng dẫn kết nối ứng dụng](docs/CONNECT-AN-APPLICATION.md): đầu vào hai bên cần cung cấp, kiểm manifest, cấp client, triển khai workflow, giảm quyền runtime và đối soát lỗi. Công cụ `scripts/connector-check.mjs` kiểm cấu hình offline hoặc kiểm kết nối bằng `--live` mà không tạo tài nguyên.
 
 Khi triển khai BPMN mới, xem [cách giữ phiên bản cho hồ sơ đang chạy](docs/WORKFLOW-VERSIONS.md).
