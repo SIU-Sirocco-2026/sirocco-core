@@ -14,7 +14,7 @@ npm run build
 npm start
 ```
 
-Mở `http://127.0.0.1:4178`. Chọn cổng khác bằng `node server.mjs 4190`. Giao diện Three.js tự dùng sơ đồ tĩnh khi trình duyệt thiếu WebGL hoặc người dùng chọn giảm chuyển động.
+Mở `http://127.0.0.1:4178`. Chọn cổng khác bằng `node server.mjs 4190`. Khung phiên kết nối hiển thị mã ứng dụng, dịch vụ, Gateway và việc cần làm ở mỗi bước.
 
 Sau khi build, dùng `npm run pack:local -- THU_MUC_DAU_RA` để tạo tarball và SHA-256. Với gói web đã build, giải nén ra thư mục riêng, chạy `npm ci --omit=dev` rồi `npm start`. App có thể tiếp tục gọi Core sau khi dừng công cụ.
 

@@ -10,7 +10,7 @@ const gateway = $('gateway');
 let config;
 let receipt;
 let stage = 0;
-let updateDiagram = () => {};
+let receiptRead = 0;
 
 function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -31,34 +31,33 @@ for (const [key, profile] of Object.entries(profiles)) {
   const control = element('input');
   Object.assign(control, { type: 'radio', name: 'profile', value: key, checked: key === 'workflow' });
   const label = element('label', '', 'profile');
-  const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  icon.setAttribute('viewBox', '0 0 24 24');
-  icon.setAttribute('aria-hidden', 'true');
-  const path = document.createElementNS(icon.namespaceURI, 'path');
-  path.setAttribute('d', {
-    workflow: 'M8 5H4v4h4zM20 15h-4v4h4zM16 3h4v4h-4zM6 9v8h10M8 7h4V5h4',
-    files: 'M3 7h7l2 2h9v10H3zM3 7V5h6l2 2',
-    records: 'M4 6c0-2 16-2 16 0s-16 2-16 0v12c0 2 16 2 16 0V6M4 12c0 2 16 2 16 0',
-  }[key]);
-  icon.append(path);
-  label.append(control, icon, element('b', profile.label), element('small', profile.description));
+  label.append(control, element('b', profile.label), element('small', profile.description));
   $('profiles').append(label);
 }
 
-function diagram() {
+function updateSummary() {
+  const profile = $('setup').elements.profile.value;
+  $('aside-id').textContent = id.value.trim() || 'Chưa nhập';
+  $('aside-profile').textContent = profiles[profile].label;
+  $('aside-gateway').textContent = gateway.value.trim() || 'Chưa nhập';
   const check = receipt?.connection?.status;
   const run = receipt?.workflow?.status;
-  const display = run === 'passed' ? ['Tác vụ hoàn tất', 'Core đã ghi nhận thao tác ở trạng thái applied.']
-    : check === 'failed' || run === 'failed' ? ['Cần xử lý', 'Đọc lỗi và bước tiếp theo ở kết quả kiểm tra.']
-      : check === 'passed' ? ['Kết nối đạt', 'Backend đã xác minh các dịch vụ đã chọn qua Gateway.']
-        : check === 'partial' ? ['Còn mục chưa kiểm', 'Xem dịch vụ chưa xác minh trong biên nhận.']
-          : [['Đang chuẩn bị', 'Chọn dịch vụ và địa chỉ Gateway để tạo gói theo đúng mã ứng dụng.'],
-            ['Chờ bàn giao quyền', 'Người vận hành cấp credential riêng cho đúng mã ứng dụng.'],
-            ['Chờ kết quả từ backend', 'Chạy lệnh kiểm trong môi trường ứng dụng rồi mở biên nhận.']][stage];
+  const next = [
+    ['Điền thông tin ứng dụng', 'Dùng URL Connector mà backend của ứng dụng truy cập được.'],
+    ['Cấp khóa và tải ZIP', 'Người vận hành cấp khóa. Lập trình viên nhận khóa và chạy gói tại backend.'],
+    ['Mở biên nhận từ backend', 'Kiểm tra kết nối tại backend rồi chọn tệp receipt.json.'],
+  ];
+  const display = stage !== 2 || !receipt ? next[stage]
+    : run === 'passed' ? ['Tác vụ đã hoàn tất', 'Đối chiếu mã tác vụ với nhật ký Core khi cần.']
+      : check === 'failed' || run === 'failed' ? ['Chạy lại sau khi xử lý lỗi', 'Xem mục kết quả, sửa lỗi rồi mở biên nhận mới.']
+        : check === 'partial' ? ['Kiểm tra hạng mục còn thiếu', 'Xem dịch vụ chưa được xác minh trong biên nhận.']
+          : check === 'passed' && config.profile === 'workflow'
+            ? ['Thử một tác vụ mẫu', 'Nếu cần kiểm luồng nghiệp vụ, chạy BPMN trong sandbox.']
+            : check === 'passed' ? ['Kết nối đã được xác minh', 'Backend có thể dùng dịch vụ đã kiểm tra.']
+              : next[stage];
   $('aside-state').textContent = display[0];
   $('aside-text').textContent = display[1];
-  $('diagram').dataset.state = run === 'passed' ? 'done' : check || 'unchecked';
-  updateDiagram(stage, run === 'failed' ? 'failed' : check);
+  $('next-action').dataset.state = stage === 2 ? run === 'failed' ? 'failed' : check || '' : '';
 }
 
 function selectStage(next, focus = true) {
@@ -67,25 +66,24 @@ function selectStage(next, focus = true) {
   navigation.forEach((button, index) => {
     if (index === stage) button.setAttribute('aria-current', 'step');
     else button.removeAttribute('aria-current');
-    button.classList.toggle('done', index < stage);
   });
-  if (focus) panels[stage].querySelector('h2').focus({ preventScroll: true });
-  diagram();
+  if (focus) panels[stage].querySelector('h2').focus();
+  updateSummary();
 }
 
 function updateConfig(next) {
   if (!config || Object.keys(next).some(key => config[key] !== next[key])) {
+    receiptRead++;
     receipt = undefined;
     $('receipt').value = '';
     feedback('receipt-error');
+    feedback('download-status');
+    feedback('download-error');
+    config = next;
   }
-  config = next;
   const profile = profiles[config.profile];
   const workflow = config.profile === 'workflow';
   const runtime = profile.scopes.join(',');
-  $('aside-data').hidden = false;
-  $('aside-id').textContent = config.id;
-  $('aside-profile').textContent = profile.label;
   $('scopes').replaceChildren(...profile.scopes.map(scope => element('code', scope)));
   $('setup-scope').hidden = !workflow;
   $('restrict-block').hidden = !workflow;
@@ -123,12 +121,14 @@ for (const node of [...navigation, ...document.querySelectorAll('[data-go]')]) {
 $('setup').addEventListener('input', event => {
   event.target.removeAttribute('aria-invalid');
   feedback('config-error');
+  updateSummary();
 });
 $('use-example').addEventListener('click', () => {
   id.value = 'app-thu-' + crypto.randomUUID().slice(0, 8);
   gateway.value = 'http://127.0.0.1:8088/api/core/connector';
   for (const input of [id, gateway]) input.removeAttribute('aria-invalid');
   feedback('config-error');
+  updateSummary();
   id.focus();
   announce('Đã điền mã mới và địa chỉ Gateway sandbox mặc định.');
 });
@@ -139,6 +139,7 @@ $('download').addEventListener('click', async event => {
   button.disabled = true;
   button.textContent = 'Đang tạo gói…';
   feedback('download-error');
+  feedback('download-status');
   let url;
   try {
     const response = await fetch('/api/package', {
@@ -148,12 +149,13 @@ $('download').addEventListener('click', async event => {
     if (!response.ok) throw new Error((await response.json()).message);
     const anchor = element('a');
     url = URL.createObjectURL(await response.blob());
+    if (current !== config) return;
     anchor.href = url;
     anchor.download = current.id + '-sirocco.zip';
     anchor.click();
-    announce('Đã tạo gói kết nối dạng ZIP.');
+    feedback('download-status', 'Đã tạo ' + anchor.download + '. Kiểm tra thư mục tải xuống.');
   } catch (error) {
-    feedback('download-error', error.message || 'Chưa tạo được gói. Kiểm công cụ đang chạy rồi thử lại.');
+    if (current === config) feedback('download-error', error.message || 'Chưa tạo được gói. Kiểm công cụ đang chạy rồi thử lại.');
   } finally {
     if (url) setTimeout(() => URL.revokeObjectURL(url), 1000);
     button.disabled = false;
@@ -180,7 +182,7 @@ for (const button of document.querySelectorAll('[data-copy]')) {
 }
 
 const checkLabels = {
-  credential: 'Credential', contract: 'Hợp đồng v2', 'client-id': 'Đúng mã app', capabilities: 'Đủ quyền',
+  credential: 'Khóa ứng dụng', contract: 'Hợp đồng v2', 'client-id': 'Đúng mã ứng dụng', capabilities: 'Đủ quyền',
   'workflow-ready': 'Flowable', 'storage-ready': 'Kho tệp', 'scanner-ready': 'Bộ quét tệp', 'records-ready': 'Bản ghi',
 };
 function outcome(title, status, text) {
@@ -193,6 +195,11 @@ function renderResults() {
   const container = $('results');
   container.replaceChildren();
   const connection = receipt?.connection;
+  if (!receipt) {
+    $('clear-receipt').hidden = true;
+    updateSummary();
+    return;
+  }
   const summary = connection?.status === 'failed' || connection?.status === 'partial'
     ? [connection.status === 'failed' ? 'Kết nối lỗi' : 'Kết nối chưa kiểm đủ',
       connection.status, messages[connection.code]?.join(' ') || 'Kiểm cấu hình và chạy lại lệnh kiểm.']
@@ -201,7 +208,15 @@ function renderResults() {
   const status = outcome(...summary);
   if (connection?.checks?.length) status.append(element('p', 'Đã kiểm: ' + connection.checks.map(check => checkLabels[check]).join(' · '), 'detail'));
   if (connection?.unchecked?.length) status.append(element('p', 'Chưa xác minh: ' + connection.unchecked.map(service => serviceNames[service]).join(' · '), 'detail'));
-  if (connection?.missingScopes?.length) status.append(element('code', connection.missingScopes.join(', ')));
+  if (connection?.missingScopes?.length) {
+    const missing = element('ul', '', 'missing-scopes');
+    for (const scope of connection.missingScopes) {
+      const row = element('li');
+      row.append(element('code', scope));
+      missing.append(row);
+    }
+    status.append(missing);
+  }
   if (connection?.service) status.append(element('p', 'Dịch vụ: ' + serviceNames[connection.service], 'detail'));
   if (connection?.retryAfterSeconds !== undefined) status.append(element('p', 'Thử lại sau ' + connection.retryAfterSeconds + ' giây.', 'detail'));
   container.append(status);
@@ -224,7 +239,7 @@ function renderResults() {
     container.append(element('p', 'Theo biên nhận · ' + version + ' · ' + new Date(receipt.checkedAt).toLocaleString('vi-VN'), 'note'));
   }
   $('clear-receipt').hidden = !receipt;
-  diagram();
+  updateSummary();
 }
 
 function normalize(value, current) {
@@ -246,25 +261,31 @@ $('receipt').addEventListener('change', async event => {
   const file = event.target.files[0];
   const current = config;
   if (!file) return;
+  event.target.value = '';
+  const read = ++receiptRead;
   receipt = undefined;
   feedback('receipt-error');
   try {
     if (file.size > maxReceiptBytes) throw new Error('Chọn biên nhận không quá 32 KiB.');
     const result = normalize(JSON.parse(await file.text()), current);
-    if (config !== current) return;
+    if (read !== receiptRead) return;
     receipt = result;
     announce('Đã đọc biên nhận của ứng dụng ' + config.id + '.');
   } catch (error) {
+    if (read !== receiptRead) return;
     feedback('receipt-error', error instanceof SyntaxError ? 'Tệp JSON chưa hợp lệ.' : error.message);
   } finally {
-    event.target.value = '';
-    renderResults();
-    if (receipt?.oldAdvice) $('results').firstElementChild.append(element('p', receipt.oldAdvice, 'detail'));
+    if (read === receiptRead) {
+      renderResults();
+      if (receipt?.oldAdvice) $('results').firstElementChild.append(element('p', receipt.oldAdvice, 'detail'));
+    }
   }
 });
-$('clear-receipt').addEventListener('click', () => { receipt = undefined; renderResults(); $('open-receipt').focus(); });
+$('clear-receipt').addEventListener('click', () => {
+  receiptRead++;
+  receipt = undefined;
+  feedback('receipt-error');
+  renderResults();
+  $('open-receipt').focus();
+});
 selectStage(0, false);
-import('./topology.mjs').then(({ createTopology }) => {
-  updateDiagram = createTopology($('topology-canvas'), $('diagram'));
-  diagram();
-}).catch(() => {});

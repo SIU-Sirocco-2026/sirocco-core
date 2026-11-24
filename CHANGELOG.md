@@ -1,6 +1,22 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # Lịch sử thay đổi Sirocco Core
 
+## [v0.2.0](https://github.com/SIU-Sirocco-2026/sirocco-core/releases/tag/v0.2.0) - 2026-11-25
+
+### Added
+
+- Công cụ Node.js và Express bàn giao quyền, tải gói kiểm kết nối và đọc biên nhận tác vụ từ backend.
+- Connector đọc danh sách và lịch sử tác vụ theo phạm vi ứng dụng, phục vụ đối soát quy trình.
+
+### Changed
+
+- Giao diện kết nối trình bày ba bước và hiển thị cấu hình phiên cùng việc cần làm.
+- Gói phát hành đi cùng hướng dẫn dựng Core, cặp phiên bản EcoTrack tương thích và video.
+
+### Fixed
+
+- Lượt đọc biên nhận hoặc tải gói của cấu hình cũ không ghi đè phiên đang xem.
+
 ## 0.2.0-dev.0
 
 - Thêm dịch vụ bản ghi có cấu trúc. Ứng dụng đăng ký schema theo phiên bản, ghi có điều kiện và đọc lại lịch sử trong namespace của client. Khi mất phản hồi, gửi lại cùng mã thao tác, đường dẫn và nội dung để nhận kết quả ban đầu. Schema có thể yêu cầu tham chiếu tác vụ đã hoàn tất và biên nhận tệp sạch. [Hợp đồng dịch vụ bản ghi](docs/STRUCTURED-RECORDS.md)

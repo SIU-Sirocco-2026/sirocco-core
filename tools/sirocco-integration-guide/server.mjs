@@ -27,9 +27,8 @@ app.use((req, res, next) => {
 
 const assets = new Map([
   ['/', 'index.html'],
-  ...['index.html', 'app.mjs', 'connection.mjs', 'domain.mjs', 'style.css', 'topology.mjs', 'team-sirocco.png']
+  ...['index.html', 'app.mjs', 'connection.mjs', 'domain.mjs', 'style.css', 'team-sirocco.png']
     .map(name => ['/' + name, name]),
-  ...['three.module.js', 'three.core.js'].map(name => ['/vendor/' + name, 'node_modules/three/build/' + name]),
   ...['latin', 'vietnamese'].flatMap(subset => [400, 600, 700].map(weight => {
     const file = 'be-vietnam-pro-' + subset + '-' + weight + '-normal.woff2';
     return ['/fonts/' + file, 'node_modules/@fontsource/be-vietnam-pro/files/' + file];

@@ -4,33 +4,17 @@
 
 Sirocco Core cung cấp Identity/SSO, API Gateway, PostgreSQL, kho tệp SeaweedFS, kiểm dịch ClamAV và workflow Flowable cho ứng dụng gọi qua HTTP. Repo này build API và worker Foundation độc lập. SchoolOps chạy trong deployment riêng.
 
-## Kiến trúc ca kiểm OLP 2026
+## Kiến trúc
 
-EcoTrack và app Python dùng Connector qua APISIX. Trong ca EcoTrack, trình duyệt đăng nhập qua Keycloak bằng OIDC PKCE. App Python gọi Connector với credential riêng có scope.
-
-```mermaid
-flowchart TB
-    accTitle: Kiến trúc ca kiểm OLP 2026
-    accDescr: EcoTrack và app Python gọi Connector qua APISIX. Người dùng EcoTrack đăng nhập qua Keycloak. API Core điều phối workflow và lưu dữ liệu, còn worker xử lý kiểm dịch tệp.
-    eco["EcoTrack"] --> gateway["APISIX Gateway"]
-    python["App Python"] -->|"Credential riêng"| gateway
-    eco -. "OIDC PKCE" .-> identity["Keycloak · Identity"]
-    gateway --> api["Core API · Connector"]
-    api --> flowable["Flowable · Workflow"]
-    api --> database["PostgreSQL · Bản ghi và journal"]
-    api --> objects["SeaweedFS · Tệp"]
-    worker["Core worker"] -->|"Lấy việc quét"| database
-    worker --> objects
-    worker --> scanner["ClamAV · Kiểm dịch"]
-```
+![EcoTrack và backend ứng dụng gọi Core qua APISIX. Core dùng Keycloak, Flowable, PostgreSQL, SeaweedFS và ClamAV.](docs/media/core-kien-truc.png)
 
 ## Bản kiểm OLP 2026
 
-[Bản phát hành thử `olp-2026-rc.2`](https://github.com/SIU-Sirocco-2026/sirocco-core/releases/tag/olp-2026-rc.2) ghim Core `4b366c1` đã chạy cùng EcoTrack `504859d` và một client Python độc lập. [Hướng dẫn OLP](docs/OLP-2026.md) chỉ cách dựng từ nguồn, khôi phục đúng bản EcoTrack và chạy công cụ tích hợp ba bước.
+[Sirocco Core v0.2.0](https://github.com/SIU-Sirocco-2026/sirocco-core/releases/tag/v0.2.0) có gói nguồn, công cụ kết nối và video demo. Dùng cặp phiên bản ghi trong `DEPENDENCIES.json` để dựng cùng [Eco-Track v1.2.0](https://github.com/SIU-Sirocco-2025/Eco-Track-Sirocco/releases/tag/v1.2.0). [Hướng dẫn dựng và trình diễn](docs/BAN-PHAT-HANH.md).
 
 EcoTrack dùng Core để xác minh bản chụp PM2.5 tổng hợp và xử lý một phản ánh qua hai vai. Sau khi Core đã ghi nhưng EcoTrack mất phản hồi, app khởi động lại và hiển thị kết luận trên đúng phiếu. Client Python kết nối với credential riêng và hoàn tất một tác vụ. Một ca riêng kiểm ghi hai phiên bản của bản ghi cấu trúc qua Gateway.
 
-[Kết quả dựng từ tarball và sơ đồ phục hồi](docs/OLP-2026.md#kết-quả-đã-quan-sát).
+[Nhật ký kiểm bản RC2 và sơ đồ phục hồi](docs/OLP-2026.md#kết-quả-đã-quan-sát).
 
 ## Chạy Core
 

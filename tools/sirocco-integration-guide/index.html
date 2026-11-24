@@ -14,51 +14,54 @@
   <header class="topbar">
     <div class="shell topbar-inner">
       <a href="/" class="brand"><img src="/team-sirocco.png" width="34" height="34" alt=""><span>Sirocco Core</span></a>
-      <a class="docs" href="https://github.com/SIU-Sirocco-2026/sirocco-core/blob/main/docs/CONNECT-AN-APPLICATION.md">Tài liệu tích hợp <span aria-hidden="true">↗</span></a>
+      <a class="docs" href="https://github.com/SIU-Sirocco-2026/sirocco-core/blob/main/docs/CONNECT-AN-APPLICATION.md">Tài liệu tích hợp</a>
     </div>
   </header>
   <main class="shell" id="workspace">
     <header class="intro">
       <h1>Kết nối ứng dụng</h1>
-      <p>Chuẩn bị cấu hình, bàn giao quyền và kiểm tra kết nối từ backend của ứng dụng.</p>
+      <p>Tạo gói tích hợp và xác minh kết nối từ backend của ứng dụng.</p>
     </header>
     <nav class="steps" aria-label="Các bước kết nối">
       <button type="button" data-step="0" aria-current="step"><span>1</span><b>Cấu hình</b></button>
       <button type="button" data-step="1"><span>2</span><b>Bàn giao quyền</b></button>
-      <button type="button" data-step="2"><span>3</span><b>Kiểm kết nối</b></button>
+      <button type="button" data-step="2"><span>3</span><b>Kiểm tra</b></button>
     </nav>
     <div class="layout">
       <div class="surface">
         <section data-panel="0" aria-labelledby="configure">
-          <h2 tabindex="-1" id="configure">Ứng dụng cần dùng gì?</h2>
+          <div class="section-head">
+            <h2 tabindex="-1" id="configure">Cấu hình ứng dụng</h2>
+            <button type="button" class="button subtle" id="use-example">Điền cấu hình mẫu</button>
+          </div>
           <form id="setup" novalidate>
             <fieldset class="profiles">
-              <legend>Dịch vụ Core</legend>
+              <legend>Chọn dịch vụ</legend>
               <div id="profiles" class="profile-grid"></div>
             </fieldset>
             <p class="sso-help">Chỉ cần đăng nhập chung? <a href="https://github.com/SIU-Sirocco-2026/sirocco-core/blob/main/docs/IDENTITY-ONBOARDING.md">Xem hướng dẫn SSO</a></p>
             <div class="fields">
               <label for="client-id">Mã ứng dụng</label>
-              <input id="client-id" required maxlength="40" spellcheck="false" autocapitalize="off" placeholder="quan-ly-thiet-bi" aria-describedby="client-help">
-              <small id="client-help">Chữ thường, số, dấu gạch ngang và gạch dưới. Bắt đầu bằng chữ.</small>
+              <input id="client-id" required maxlength="40" spellcheck="false" autocapitalize="off" placeholder="quan-ly-thiet-bi" aria-describedby="client-help" aria-errormessage="config-error">
+              <small id="client-help">Bắt đầu bằng chữ thường. Dùng chữ thường, số, dấu gạch ngang hoặc gạch dưới.</small>
               <label for="gateway">URL Connector qua Gateway</label>
-              <input id="gateway" required inputmode="url" spellcheck="false" autocapitalize="off" placeholder="https://core.example.org/api/core/connector" aria-describedby="gateway-help">
-              <small id="gateway-help">Dùng HTTPS khi Gateway nằm ngoài loopback.</small>
+              <input id="gateway" required inputmode="url" spellcheck="false" autocapitalize="off" placeholder="https://core.example.org/api/core/connector" aria-describedby="gateway-help" aria-errormessage="config-error">
+              <small id="gateway-help">Gateway từ xa cần HTTPS.</small>
             </div>
             <p class="feedback error" id="config-error" role="alert" hidden></p>
-            <div class="actions"><button type="button" class="button subtle" id="use-example">Điền cấu hình mẫu</button><button type="submit" class="button primary">Tiếp đến bàn giao <span aria-hidden="true">→</span></button></div>
+            <div class="actions"><button type="submit" class="button primary">Tiếp tục đến bàn giao</button></div>
           </form>
         </section>
         <section data-panel="1" aria-labelledby="handoff" hidden>
-          <h2 tabindex="-1" id="handoff">Chuẩn bị theo vai trò</h2>
-          <p class="lede">Tải một gói ZIP để dùng ở môi trường backend. Gửi cùng mã ứng dụng và danh sách quyền cho người vận hành Core.</p>
+          <h2 tabindex="-1" id="handoff">Bàn giao quyền và gói tích hợp</h2>
+          <p class="lede">Gửi mã ứng dụng và quyền cần dùng cho người vận hành Core.</p>
           <div class="role">
             <h3>Người vận hành Core</h3>
-            <p>Kiểm mã ứng dụng chưa được dùng, duyệt quyền, rồi cấp credential qua kênh riêng.</p>
+            <p>Duyệt quyền và cấp khóa cho đúng mã ứng dụng qua kênh riêng.</p>
             <div id="scopes" class="scope-list" aria-label="Quyền runtime"></div>
             <p id="setup-scope" class="note" hidden><code>workflow.deploy</code> dùng trong lúc cài BPMN mẫu. Giảm quyền này sau khi triển khai.</p>
             <details>
-              <summary>Lệnh dành cho người vận hành</summary>
+              <summary>Xem lệnh cấp và giới hạn quyền</summary>
               <div class="command"><pre id="operator-command"></pre><button class="button copy" data-copy="operator-command" type="button">Sao chép</button></div>
               <p class="note">Chạy từ thư mục Core. Đặt <code>CORE_CLIENT_TOKEN</code> trong môi trường operator. Lệnh <code>create</code> từ chối mã đã tồn tại. Với Core cũ, người vận hành có thể dùng quy trình đăng ký thủ công theo tài liệu tích hợp.</p>
               <div class="command" id="restrict-block" hidden><pre id="restrict-command"></pre><button class="button copy" data-copy="restrict-command" type="button">Sao chép</button></div>
@@ -66,15 +69,16 @@
           </div>
           <div class="role">
             <h3>Lập trình viên ứng dụng</h3>
-            <p>Giải nén gói ở môi trường backend. Sao chép <code>.env.example</code> thành <code>.env</code>, rồi điền <code>CORE_CONNECTOR_TOKEN</code> đã được cấp.</p>
-            <button type="button" class="button secondary" id="download">Tải gói kết nối (.zip)</button>
+            <p>Giải nén ZIP tại backend. Sao chép <code>.env.example</code> thành <code>.env</code> rồi điền khóa vào <code>CORE_CONNECTOR_TOKEN</code>.</p>
+            <button type="button" class="button primary" id="download">Tải gói kết nối (.zip)</button>
+            <p class="feedback success" id="download-status" role="status" hidden></p>
             <p class="feedback error" id="download-error" role="alert" hidden></p>
           </div>
-          <div class="actions"><button type="button" class="button subtle" data-go="0">Quay lại</button><button type="button" class="button primary" data-go="2">Tiếp đến kiểm kết nối <span aria-hidden="true">→</span></button></div>
+          <div class="actions"><button type="button" class="button subtle" data-go="0">Quay lại cấu hình</button><button type="button" class="button secondary" data-go="2">Tiếp tục đến kiểm tra</button></div>
         </section>
         <section data-panel="2" aria-labelledby="verify" hidden>
-          <h2 tabindex="-1" id="verify">Kiểm từ phía ứng dụng</h2>
-          <p class="lede">Mở terminal trong thư mục gói đã giải nén. Lệnh kiểm chỉ đọc, in kết quả tại chỗ và tạo <code>receipt.json</code>.</p>
+          <h2 tabindex="-1" id="verify">Kiểm tra từ backend</h2>
+          <p class="lede">Chạy lệnh trong thư mục đã giải nén để kiểm tra quyền và dịch vụ. Lệnh tạo <code>receipt.json</code> để mở ở bước này.</p>
           <div class="command"><pre id="check-command">node --env-file-if-exists=.env check.cjs</pre><button class="button copy" data-copy="check-command" type="button">Sao chép</button></div>
           <details id="sandbox" class="sandbox">
             <summary>Thử một tác vụ BPMN trong sandbox</summary>
@@ -83,7 +87,7 @@
             <div class="command"><pre id="sample-command">node --env-file-if-exists=.env check.cjs sample --sandbox</pre><button class="button copy" data-copy="sample-command" type="button">Sao chép</button></div>
           </details>
           <div class="receipt-control">
-            <button type="button" class="button secondary" id="open-receipt">Mở biên nhận</button>
+            <button type="button" class="button primary" id="open-receipt">Mở receipt.json</button>
             <input type="file" id="receipt" accept=".json,application/json" hidden>
             <button type="button" class="button subtle" id="clear-receipt" hidden>Xóa kết quả đang xem</button>
           </div>
@@ -92,19 +96,20 @@
           <div class="actions"><button type="button" class="button subtle" data-go="1">Quay lại bàn giao</button></div>
         </section>
       </div>
-      <aside class="aside" aria-label="Đường kết nối">
-        <div class="topology">
-          <h2>Đường kết nối</h2>
-          <div class="diagram" id="diagram">
-            <canvas id="topology-canvas" aria-hidden="true"></canvas>
-            <div class="diagram-fallback" aria-hidden="true"><i></i><i></i><i></i></div>
-          </div>
-          <ol class="route" aria-label="Backend ứng dụng gọi Gateway rồi đến Core"><li>Backend app</li><li>Gateway</li><li>Sirocco Core</li></ol>
-          <div class="topology-state"><span aria-hidden="true"></span><b id="aside-state">Đang chuẩn bị</b></div>
-          <p id="aside-text">Chọn dịch vụ và địa chỉ Gateway để tạo gói theo đúng mã ứng dụng.</p>
+      <aside class="aside" aria-labelledby="summary-title">
+        <h2 id="summary-title">Phiên kết nối</h2>
+        <dl class="setup-summary">
+          <div><dt>Mã ứng dụng</dt><dd id="aside-id">Chưa nhập</dd></div>
+          <div><dt>Dịch vụ</dt><dd id="aside-profile">Quy trình</dd></div>
+          <div><dt>Gateway</dt><dd id="aside-gateway">Chưa nhập</dd></div>
+        </dl>
+        <div class="next-action" id="next-action">
+          <h3 id="aside-state">Điền thông tin ứng dụng</h3>
+          <p id="aside-text">Dùng URL Connector mà backend của ứng dụng truy cập được.</p>
         </div>
-        <div class="aside-data" id="aside-data" hidden>
-          <dl><div><dt>Mã ứng dụng</dt><dd id="aside-id"></dd></div><div><dt>Dịch vụ</dt><dd id="aside-profile"></dd></div></dl>
+        <div class="route-summary">
+          <h3>Đường gọi API</h3>
+          <p>Backend ứng dụng → Gateway → <span>Sirocco Core</span></p>
         </div>
       </aside>
     </div>
