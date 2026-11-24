@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Kết nối ứng dụng · Sirocco</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Đến nội dung</a>
+  <div class="shell">
+    <aside class="rail">
+      <div class="brand"><img src="./team-sirocco.png" alt="" width="52" height="52"><div><strong>Sirocco</strong><span>Tích hợp ứng dụng</span></div></div>
+      <nav aria-label="Các bước tích hợp">
+        <button type="button" data-step="1" aria-current="step"><span>1</span>Chọn nhu cầu</button>
+        <button type="button" data-step="2"><span>2</span>Chuẩn bị kết nối</button>
+        <button type="button" data-step="3"><span>3</span>Kiểm kết quả</button>
+      </nav>
+      <div class="rail-foot">Connector 2.0 <span>·</span> App mẫu Python</div>
+    </aside>
+    <main id="main" tabindex="-1">
+      <header class="intro">
+        <h1>Kết nối ứng dụng</h1>
+        <p>Chuẩn bị quyền, nối app Python với Sirocco Core và tra lại tác vụ đầu tiên.</p>
+      </header>
+      <section id="step-1" class="stage" aria-labelledby="heading-1">
+        <div class="stage-title"><h2 id="heading-1" tabindex="-1">Chọn nhu cầu</h2><p>App mẫu tạo và hoàn tất một tác vụ kiểm báo cáo.</p></div>
+        <form id="setup">
+          <div class="fields">
+            <label for="client-id">Mã ứng dụng
+              <input id="client-id" name="id" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" pattern="[a-z][a-z0-9_\-]{0,39}" required value="kiem-bao-cao" aria-describedby="id-help">
+              <small id="id-help">Dùng mã mới cho mỗi lượt cài thử.</small>
+            </label>
+            <label for="gateway">URL Connector qua Gateway
+              <input id="gateway" name="gateway" type="url" spellcheck="false" required value="http://127.0.0.1:8088/api/core/connector" aria-describedby="url-help">
+              <small id="url-help">Dùng HTTPS ngoài localhost.</small>
+            </label>
+          </div>
+          <p id="setup-error" class="error" role="alert" hidden></p>
+          <div class="permissions">
+            <h3>Quyền workflow</h3>
+            <div class="scope"><code>workflow.read</code><span>Đọc định nghĩa, tác vụ và lịch sử</span></div>
+            <div class="scope"><code>workflow.start</code><span>Tạo quy trình kiểm báo cáo</span></div>
+            <div class="scope"><code>workflow.complete</code><span>Hoàn tất tác vụ được giao</span></div>
+            <div class="scope"><code>workflow.deploy</code><span>Chỉ cấp lúc cài BPMN</span></div>
+          </div>
+          <div class="actions">
+            <div class="inline"><button type="button" data-export="manifest">Tải manifest</button><button type="button" data-export="env">Tải cấu hình mẫu</button></div>
+            <button class="primary" type="submit">Chuẩn bị kết nối <span aria-hidden="true">→</span></button>
+          </div>
+        </form>
+      </section>
+      <section id="step-2" class="stage" aria-labelledby="heading-2" hidden>
+        <div class="stage-title"><h2 id="heading-2" tabindex="-1">Chuẩn bị kết nối</h2><p>Chạy trên máy của từng vai. Giữ credential trong môi trường server.</p></div>
+        <dl class="context"><div><dt>Mã ứng dụng</dt><dd data-client></dd></div><div><dt>Gateway</dt><dd id="gateway-out"></dd></div></dl>
+        <div class="roles">
+          <section><h3>Người vận hành Core</h3><p>Chạy từ thư mục Core với cấu hình Compose của môi trường đã dựng. Nếu mã đã có trong danh sách, chọn mã mới. <code>register</code> có thể thay credential và quyền của client cũ.</p>
+            <p>Đặt credential thử trong <code>CORE_CLIENT_TOKEN</code> và bàn giao qua kênh riêng. Hạ quyền sau khi app cài BPMN thành công.</p>
+            <div id="operator-commands"></div>
+          </section>
+          <section><h3>Lập trình viên app</h3><p>Đặt bốn tệp đã tải trong cùng thư mục. Mở PowerShell 7 ở đó, đặt <code>CORE_CONNECTOR_TOKEN</code> từ người vận hành rồi chạy từng lệnh.</p>
+            <div class="inline downloads"><a download href="./samples/client.py">Client Python</a><a download href="./samples/report-check.bpmn20.xml">Tệp BPMN</a></div>
+            <div id="developer-commands"></div>
+          </section>
+        </div>
+        <label class="definition" for="definition">Mã định nghĩa BPMN
+          <input id="definition" autocomplete="off" spellcheck="false" maxlength="200" placeholder="Dán trường id từ kết quả deploy">
+          <small>Dùng để tạo lệnh chạy mẫu và đối chiếu biên nhận.</small>
+        </label>
+        <div class="actions"><button type="button" data-step="1">Quay lại</button><button class="primary" type="button" data-step="3">Kiểm kết quả <span aria-hidden="true">→</span></button></div>
+      </section>
+      <section id="step-3" class="stage" aria-labelledby="heading-3" hidden>
+        <div class="stage-title"><h2 id="heading-3" tabindex="-1">Kiểm kết quả</h2><p>Nhập biên nhận đã lọc từ Core doctor và app Python để tra kết quả của <strong data-client></strong>.</p></div>
+        <p class="step-hint">Trong cùng terminal, đặt <code>$CoreDir</code> và <code>$GuideDir</code> là đường dẫn tuyệt đối đến Core đã build và thư mục công cụ. Chạy app Python sau khi doctor đạt.</p>
+        <div id="check-commands"></div>
+        <label class="import" for="receipt">Biên nhận JSON
+          <input id="receipt" type="file" accept="application/json,.json" aria-describedby="receipt-help">
+          <small id="receipt-help">Tối đa 32 KiB. Các trạng thái phản ánh kết quả nhập từ tệp. <a href="./README.md">Cách xuất biên nhận</a></small>
+        </label>
+        <p id="receipt-error" class="error" role="alert" hidden></p>
+        <div id="results" aria-live="polite"></div>
+        <div class="actions"><button type="button" data-step="2">Quay lại</button><button id="clear" type="button" hidden>Xóa kết quả đang xem</button></div>
+      </section>
+      <p id="notice" class="notice" role="status"></p>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:flowable="http://flowable.org/bpmn" targetNamespace="urn:sirocco-example:report-check">
+  <process id="partner-report-check" name="Kiểm tra bản tóm tắt báo cáo" isExecutable="true">
+    <startEvent id="start"/>
+    <sequenceFlow id="to-check" sourceRef="start" targetRef="checkReport"/>
+    <userTask id="checkReport" name="Đọc và kiểm bản tóm tắt" flowable:assignee="${reviewer}"/>
+    <sequenceFlow id="to-end" sourceRef="checkReport" targetRef="end"/>
+    <endEvent id="end"/>
+  </process>
+</definitions>
