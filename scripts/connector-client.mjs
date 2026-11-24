@@ -12,17 +12,17 @@ const [command, id, scopeText, ...extra] = process.argv.slice(2);
 if (
   !process.env.DATABASE_URL ||
   extra.length ||
-  !["register", "restrict", "disable", "list"].includes(command)
+  !["create", "register", "restrict", "disable", "list"].includes(command)
 )
   throw new Error(
-    "Usage: connector-client.mjs register|restrict <id> <comma-scopes> | disable <id> | list; DATABASE_URL is required",
+    "Usage: connector-client.mjs create|register|restrict <id> <comma-scopes> | disable <id> | list; DATABASE_URL is required",
   );
 const pool = new pg.Pool({
   connectionString: process.env.DATABASE_URL,
   connectionTimeoutMillis: 5000,
 });
 try {
-  if (command === "register") {
+  if (command === "create" || command === "register") {
     const token = process.env.CORE_CLIENT_TOKEN;
     if (!token || token.length < 32 || token.length > 512)
       throw new Error(
@@ -36,10 +36,8 @@ try {
       id,
       credentialHash: credentialHash(token),
       scopes,
-    });
-    console.log(
-      "Registered connector client " + id + "; credential is not printed.",
-    );
+    }, command === "create");
+    console.log("Đã " + (command === "create" ? "tạo" : "đăng ký lại") + " client " + id + ".");
   } else if (command === "restrict") {
     await restrictConnectorClientScopes(pool, { id, scopes: scopeText?.split(",") });
     console.log("Đã giảm quyền client " + id + "; credential và trạng thái thu hồi được giữ nguyên.");

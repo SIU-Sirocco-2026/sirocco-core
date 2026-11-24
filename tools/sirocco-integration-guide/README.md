@@ -1,30 +1,51 @@
 # Kết nối ứng dụng với Sirocco Core
 
-Tool độc lập cho người vận hành Core và lập trình viên app Python. Dùng Node.js 22 để mở giao diện và lọc biên nhận, Python 3 cho app mẫu.
+Công cụ Node.js + Express chạy tại loopback và đóng gói cấu hình, manifest cùng lệnh kiểm cho backend ứng dụng. Web nhận mã ứng dụng, URL Connector và dịch vụ đã chọn. Backend ứng dụng dùng credential riêng và gọi trực tiếp Gateway. Giao diện hỗ trợ Workflow, Tệp và kiểm dịch, Bản ghi. Tích hợp đăng nhập dùng [hướng dẫn OIDC riêng](../../docs/IDENTITY-ONBOARDING.md).
 
-```powershell
-node server.mjs
+## Chạy từ checkout
+
+Cần Node.js 22.16+ và pnpm của Core. Từ thư mục gốc:
+
+```text
+pnpm install --frozen-lockfile
+cd tools/sirocco-integration-guide
+npm ci
+npm run build
+npm start
 ```
 
-Mở http://127.0.0.1:4178. Chọn mã ứng dụng mới và URL Connector qua Gateway. Tải manifest, file cấu hình mẫu, client Python và BPMN vào cùng thư mục app. Giữ credential trong terminal hoặc secret store của backend.
+Mở `http://127.0.0.1:4178`. Chọn cổng khác bằng `node server.mjs 4190`. Giao diện Three.js tự dùng sơ đồ tĩnh khi trình duyệt thiếu WebGL hoặc người dùng chọn giảm chuyển động.
 
-## Chạy theo hai vai
+Sau khi build, dùng `npm run pack:local -- THU_MUC_DAU_RA` để tạo tarball và SHA-256. Với gói web đã build, giải nén ra thư mục riêng, chạy `npm ci --omit=dev` rồi `npm start`. App có thể tiếp tục gọi Core sau khi dừng công cụ.
 
-- **Người vận hành** chạy lệnh ở thư mục Core. Kiểm danh sách trước khi đăng ký. Sau khi lập trình viên cài BPMN và lưu trường `id`, giảm về các quyền runtime trong manifest.
-- **Lập trình viên** dùng PowerShell 7 từ thư mục app, đặt `$CoreDir` thành đường dẫn tuyệt đối tới thư mục Core đã build. Đặt `CORE_CONNECTOR_TOKEN` qua kênh riêng. Chạy Core doctor và app Python theo bước 3 của giao diện.
-- Khi doctor lỗi, `doctor-error.json` chứa chẩn đoán và `doctor.json` có thể rỗng. Chọn tệp có JSON kết quả.
+## Đi từ cấu hình đến tác vụ đầu tiên
 
-## Xuất rồi nhập biên nhận
+1. **Cấu hình** mã app và URL kết thúc bằng `/api/core/connector`. Dùng HTTPS ngoài loopback.
+2. **Bàn giao quyền** cho người vận hành. Lệnh `create` từ chối mã đã có. Nếu Core cũ chưa có lệnh này, dùng [quy trình cấp client](../../docs/CONNECT-AN-APPLICATION.md) và đối chiếu mã trước khi chạy `register`. Người vận hành gửi credential qua kênh riêng. Giải nén ZIP ở nơi backend chạy và sao chép `.env.example` thành `.env`. Điền giá trị `CORE_CONNECTOR_TOKEN` hoặc cấp qua môi trường của backend.
+3. **Kiểm kết nối** từ thư mục giải nén. Lệnh chạy ở nơi thực thi và kết quả phản ánh kết nối mạng tại đó.
 
-Lấy SHA từ `sourceRevision` của `/api/config` qua cùng Gateway. Đặt `$GuideDir` thành thư mục công cụ đã giải nén. Với ca thành công, chạy từ thư mục app:
-
-```powershell
-$origin = ([uri]$env:CORE_API_URL).GetLeftPart([System.UriPartial]::Authority)
-$sha = (Invoke-RestMethod "$origin/api/config").sourceRevision
-node "$GuideDir/make-receipt.mjs" $env:CORE_CLIENT_ID $env:CORE_API_URL $sha ./doctor.json ./app-result.json > receipt.json
+```text
+node --env-file-if-exists=.env check.cjs
 ```
 
-Với ca lỗi doctor, truyền `./doctor-error.json` và bỏ đối số app-result. Có thể truyền `-` thay tệp doctor để xuất riêng kết quả nghiệp vụ. Chỉ nhập `receipt.json` đã lọc vào bước 3. Giao diện đọc tệp tại máy và hiển thị SHA/thời điểm theo tệp nhập. Bằng chứng nghiệm thu từ ca chạy phải tra riêng trong Proofline.
+Lệnh kiểm chỉ đọc. Terminal in chẩn đoán. Nếu muốn xem trực quan, mở `receipt.json` trong web. Biên nhận đã lọc ghi mã app, kết quả kiểm và phiên bản Core nếu lấy được. Trạng thái **Kết nối đạt** bao phủ quyền và độ sẵn sàng các dịch vụ được chọn. Tác vụ nghiệp vụ có kết quả riêng.
 
-Dừng tool bằng Ctrl+C. Core và các ứng dụng dùng URL Gateway của mình.
+## Workflow mẫu trong sandbox
 
+Tạo client mới trên Core thử, cấp thêm `workflow.deploy` trong lúc cài. Từ thư mục ZIP đã giải nén:
+
+```text
+node --env-file-if-exists=.env check.cjs deploy --sandbox
+```
+
+Người vận hành dùng `restrict` để giảm quyền còn `workflow.read,workflow.start,workflow.complete`. Lệnh sau tạo một tác vụ mẫu và xác thực journal cùng lịch sử đã hoàn tất:
+
+```text
+node --env-file-if-exists=.env check.cjs sample --sandbox
+```
+
+Giữ `.sirocco-definition.json` và `.sirocco-run.json`. Chạy lại từ cùng thư mục dùng lại mã của lượt cũ để tiếp tục sau gián đoạn. Dùng một thư mục giải nén khác khi cần lượt mới. Profile Tệp và Bản ghi thực hiện chẩn đoán kết nối và dịch vụ. Dùng [client HTTP minh họa](../../examples/independent-client/README.md) để tìm hiểu các thao tác trực tiếp.
+
+## Kiểm tra và giấy phép
+
+Chạy `npm test` sau khi build. `LICENSE` và `NOTICE` áp dụng cho phần mã nhóm phát triển. Gói ZIP kèm `THIRD-PARTY.txt` cho các thư viện đã đóng gói trong lệnh kiểm. Web dùng Three.js theo MIT, Be Vietnam Pro theo OFL-1.1, Express theo MIT và fflate theo giấy phép trong package đã cài. [Thông báo riêng cho logo](NOTICE).

@@ -1,218 +1,270 @@
-import { advice, configuration, envSample, manifest, maxReceiptBytes, parseReceipt, scopes, setupScopes, validDefinition } from './domain.mjs';
+// SPDX-License-Identifier: Apache-2.0
+import { advice, maxReceiptBytes, parseReceipt } from './domain.mjs';
+import { messages, parseReceiptV2, profiles, receiptSchema, serviceNames, setup } from './connection.mjs';
 
-const select = selector => document.querySelector(selector);
-const setup = select('#setup');
-const clientInput = select('#client-id');
-const gatewayInput = select('#gateway');
-const definitionInput = select('#definition');
-const receiptInput = select('#receipt');
-const resultArea = select('#results');
-const notice = select('#notice');
-let configurationUsed;
+const $ = id => document.getElementById(id);
+const navigation = [...document.querySelectorAll('[data-step]')];
+const panels = [...document.querySelectorAll('[data-panel]')];
+const id = $('client-id');
+const gateway = $('gateway');
+let config;
 let receipt;
-let reading = 0;
-let resultLink;
+let stage = 0;
+let updateDiagram = () => {};
 
-function element(tag, text) {
-  const item = document.createElement(tag);
-  if (text !== undefined) item.textContent = text;
-  return item;
+function element(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  if (className) node.className = className;
+  return node;
 }
-function announce(text) { notice.textContent = text; }
-function showError(id, text) {
-  const box = select('#' + id);
-  box.textContent = text;
-  box.hidden = !text;
+
+function announce(text) { $('announcement').textContent = text; }
+
+function feedback(name, text = '') {
+  const node = $(name);
+  node.textContent = text;
+  node.hidden = !text;
 }
-function removeResult() {
-  reading++;
-  receipt = undefined;
-  receiptInput.value = '';
-  showError('receipt-error', '');
+
+for (const [key, profile] of Object.entries(profiles)) {
+  const control = element('input');
+  Object.assign(control, { type: 'radio', name: 'profile', value: key, checked: key === 'workflow' });
+  const label = element('label', '', 'profile');
+  const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  icon.setAttribute('viewBox', '0 0 24 24');
+  icon.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS(icon.namespaceURI, 'path');
+  path.setAttribute('d', {
+    workflow: 'M8 5H4v4h4zM20 15h-4v4h4zM16 3h4v4h-4zM6 9v8h10M8 7h4V5h4',
+    files: 'M3 7h7l2 2h9v10H3zM3 7V5h6l2 2',
+    records: 'M4 6c0-2 16-2 16 0s-16 2-16 0v12c0 2 16 2 16 0V6M4 12c0 2 16 2 16 0',
+  }[key]);
+  icon.append(path);
+  label.append(control, icon, element('b', profile.label), element('small', profile.description));
+  $('profiles').append(label);
 }
-function currentConfig() {
-  try {
-    const config = configuration(clientInput.value.trim(), gatewayInput.value.trim());
-    showError('setup-error', '');
-    if (configurationUsed?.id !== config.id || configurationUsed?.gateway !== config.gateway) {
-      removeResult();
-      definitionInput.value = '';
-    }
-    configurationUsed = config;
-    return config;
-  } catch (error) {
-    showError('setup-error', error.message);
-    select('#setup-error').scrollIntoView({block:'nearest'});
-    return null;
-  }
+
+function diagram() {
+  const check = receipt?.connection?.status;
+  const run = receipt?.workflow?.status;
+  const display = run === 'passed' ? ['Tác vụ hoàn tất', 'Core đã ghi nhận thao tác ở trạng thái applied.']
+    : check === 'failed' || run === 'failed' ? ['Cần xử lý', 'Đọc lỗi và bước tiếp theo ở kết quả kiểm tra.']
+      : check === 'passed' ? ['Kết nối đạt', 'Backend đã xác minh các dịch vụ đã chọn qua Gateway.']
+        : check === 'partial' ? ['Còn mục chưa kiểm', 'Xem dịch vụ chưa xác minh trong biên nhận.']
+          : [['Đang chuẩn bị', 'Chọn dịch vụ và địa chỉ Gateway để tạo gói theo đúng mã ứng dụng.'],
+            ['Chờ bàn giao quyền', 'Người vận hành cấp credential riêng cho đúng mã ứng dụng.'],
+            ['Chờ kết quả từ backend', 'Chạy lệnh kiểm trong môi trường ứng dụng rồi mở biên nhận.']][stage];
+  $('aside-state').textContent = display[0];
+  $('aside-text').textContent = display[1];
+  $('diagram').dataset.state = run === 'passed' ? 'done' : check || 'unchecked';
+  updateDiagram(stage, run === 'failed' ? 'failed' : check);
 }
-function download(name, text, mime) {
-  const url = URL.createObjectURL(new Blob([text], {type:mime}));
-  const link = element('a');
-  link.href = url;
-  link.download = name;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-async function copy(text, button) {
-  try {
-    await navigator.clipboard.writeText(text);
-    announce('Đã sao chép lệnh.');
-  } catch {
-    const range = document.createRange();
-    range.selectNodeContents(button.closest('.command').querySelector('pre'));
-    window.getSelection().removeAllRanges();
-    window.getSelection().addRange(range);
-    announce('Đã chọn lệnh. Nhấn Ctrl+C hoặc Command+C để sao chép.');
-  }
-}
-function command(title, text) {
-  const box = element('div');
-  box.className = 'command';
-  const head = element('div');
-  head.className = 'command-head';
-  const button = element('button', 'Sao chép');
-  button.type = 'button';
-  button.setAttribute('aria-label', 'Sao chép ' + title.toLowerCase());
-  button.addEventListener('click', () => copy(text, button));
-  head.append(element('span', title), button);
-  box.append(head, element('pre', text));
-  return box;
-}
-function renderCommands() {
-  const {id, gateway} = configurationUsed;
-  for (const node of document.querySelectorAll('[data-client]')) node.textContent = id;
-  select('#gateway-out').textContent = gateway;
-  const operator = 'docker compose exec -T api node scripts/connector-client.mjs ';
-  select('#operator-commands').replaceChildren(
-    command('Kiểm mã đang dùng', operator + 'list'),
-    command('Cấp quyền cài BPMN', 'docker compose exec -T -e CORE_CLIENT_TOKEN api node scripts/connector-client.mjs register ' + id + ' ' + setupScopes.join(',')),
-    command('Hạ quyền sau khi cài', operator + 'restrict ' + id + ' ' + scopes.join(',')),
-  );
-  const args = ['-E', './client.py'];
-  select('#developer-commands').replaceChildren(
-    command('Đặt URL và mã client', "$env:CORE_API_URL = '" + gateway.replaceAll("'", "''") + "'\n$env:CORE_CLIENT_ID = '" + id + "'"),
-    command('Kiểm client mới', 'python ' + args.join(' ') + ' contract'),
-    command('Cài định nghĩa BPMN', 'python ' + args.join(' ') + ' deploy ./report-check.bpmn20.xml'),
-  );
-  const definition = definitionInput.value.trim();
-  const valid = validDefinition(definition);
-  const receiptCommand = '$origin = ([uri]$env:CORE_API_URL).GetLeftPart([System.UriPartial]::Authority)\n' +
-    '$sha = (Invoke-RestMethod "$origin/api/config").sourceRevision\n' +
-    'node "$GuideDir/make-receipt.mjs" $env:CORE_CLIENT_ID $env:CORE_API_URL $sha';
-  select('#check-commands').replaceChildren(
-    command('Kiểm kết nối từ thư mục app', 'node "$CoreDir/scripts/connector-check.mjs" ./manifest.json --live 1> doctor.json 2> doctor-error.json'),
-    ...(valid ? [command('Chạy tác vụ Python', "python -E ./client.py run '" + definition + "' > app-result.json")]
-      : [element('p', 'Để chạy tác vụ Python, quay lại bước 2 và nhập mã định nghĩa từ kết quả deploy.')]),
-    command(valid ? 'Xuất biên nhận' : 'Xuất biên nhận kết nối', receiptCommand + ' ./doctor.json' + (valid ? ' ./app-result.json' : '') + ' > receipt.json'),
-    command('Xuất chẩn đoán khi doctor lỗi', receiptCommand + ' ./doctor-error.json > receipt.json'),
-  );
-}
-function infoPair(label, value) {
-  const pair = element('div');
-  pair.append(element('dt', label), element('dd', value));
-  return pair;
-}
-function result(heading, body, state) {
-  const section = element('section');
-  section.className = 'result';
-  section.dataset.state = state;
-  section.append(element('h3', heading), element('p', body));
-  return section;
-}
-function renderResults() {
-  if (resultLink) URL.revokeObjectURL(resultLink);
-  resultLink = undefined;
-  const c = receipt?.connection;
-  const b = receipt?.business;
-  const connection = c?.status === 'passed'
-    ? result('Kết nối đạt', 'Core doctor đã kiểm credential, hợp đồng, mã client, quyền và readiness workflow.', 'passed')
-    : c?.status === 'failed'
-      ? result('Kết nối lỗi · Bước 2', advice(c), 'failed')
-      : result('Kết nối chưa kiểm', 'Chạy Core doctor với --live và nhập kết quả đã lọc.', 'empty');
-  const business = b
-    ? result('Nghiệp vụ đạt', 'App Python đã hoàn tất tác vụ và tra lại journal ở Core.', 'passed')
-    : result('Nghiệp vụ chưa kiểm', 'Chạy app Python và nhập kết quả có mã tác vụ.', 'empty');
-  if (c?.code) connection.append(element('code', c.code));
-  if (c?.missingScopes?.length) connection.append(element('p', 'Scope cần đối chiếu · ' + c.missingScopes.join(', ')));
-  if (b) {
-    const details = element('dl');
-    details.append(infoPair('Mã quy trình', b.processId), infoPair('Mã tác vụ', b.taskId),
-      infoPair('Mã thao tác', b.operationId), infoPair('Journal', b.journal));
-    const link = element('a', 'Xem kết quả đã lọc của app mẫu');
-    resultLink = URL.createObjectURL(new Blob([JSON.stringify(b, null, 2) + '\n'], {type:'application/json'}));
-    link.href = resultLink;
-    link.download = 'app-result.filtered.json';
-    business.append(details, link);
-  }
-  const blocks = [connection, business];
-  if (receipt) {
-    const source = element('dl');
-    source.className = 'context';
-    source.append(infoPair('SHA Core · Theo tệp nhập', receipt.coreRevision),
-      infoPair('Thời điểm UTC · Theo tệp nhập', receipt.observedAt));
-    blocks.push(source);
-  }
-  resultArea.replaceChildren(...blocks);
-  select('#clear').hidden = !receipt;
-}
-function go(step, moveFocus = true) {
-  if (step > 1 && !currentConfig()) { go(1, false); return; }
-  if (step === 3) {
-    const value = definitionInput.value.trim();
-    definitionInput.setCustomValidity(value && !validDefinition(value) ? 'Mã định nghĩa chứa ký tự không hợp lệ.' : '');
-    if (!definitionInput.checkValidity()) { go(2, false); definitionInput.reportValidity(); return; }
-  }
-  for (const panel of document.querySelectorAll('.stage')) panel.hidden = panel.id !== 'step-' + step;
-  for (const button of document.querySelectorAll('.rail [data-step]')) {
-    if (Number(button.dataset.step) === step) button.setAttribute('aria-current','step');
+
+function selectStage(next, focus = true) {
+  stage = next;
+  panels.forEach((panel, index) => { panel.hidden = index !== stage; });
+  navigation.forEach((button, index) => {
+    if (index === stage) button.setAttribute('aria-current', 'step');
     else button.removeAttribute('aria-current');
-  }
-  if (step > 1) renderCommands();
-  if (step === 3) renderResults();
-  if (moveFocus) select('#heading-' + step).focus();
+    button.classList.toggle('done', index < stage);
+  });
+  if (focus) panels[stage].querySelector('h2').focus({ preventScroll: true });
+  diagram();
 }
 
-setup.addEventListener('submit', event => { event.preventDefault(); go(2); });
-for (const button of document.querySelectorAll('[data-step]')) {
-  button.addEventListener('click', () => go(Number(button.dataset.step)));
+function updateConfig(next) {
+  if (!config || Object.keys(next).some(key => config[key] !== next[key])) {
+    receipt = undefined;
+    $('receipt').value = '';
+    feedback('receipt-error');
+  }
+  config = next;
+  const profile = profiles[config.profile];
+  const workflow = config.profile === 'workflow';
+  const runtime = profile.scopes.join(',');
+  $('aside-data').hidden = false;
+  $('aside-id').textContent = config.id;
+  $('aside-profile').textContent = profile.label;
+  $('scopes').replaceChildren(...profile.scopes.map(scope => element('code', scope)));
+  $('setup-scope').hidden = !workflow;
+  $('restrict-block').hidden = !workflow;
+  $('sandbox').hidden = !workflow;
+  const operator = 'docker compose exec -T api node scripts/connector-client.mjs';
+  $('operator-command').textContent = operator + ' list\n'
+    + 'docker compose exec -T -e CORE_CLIENT_TOKEN api node scripts/connector-client.mjs create '
+    + config.id + ' ' + runtime + (workflow ? ',workflow.deploy' : '');
+  $('restrict-command').textContent = operator + ' restrict ' + config.id + ' ' + runtime;
+  renderResults();
 }
-for (const button of document.querySelectorAll('[data-export]')) {
-  button.addEventListener('click', () => {
-    const config = currentConfig();
-    if (!config) return;
-    if (button.dataset.export === 'manifest') download('manifest.json', JSON.stringify(manifest(config.id), null, 2) + '\n','application/json');
-    else download('connector.env.example', envSample(config), 'text/plain');
-    announce('Đã chuẩn bị tệp tải xuống.');
+
+function move(next) {
+  if (next > 0) {
+    try {
+      const fields = new FormData($('setup'));
+      updateConfig(setup(id.value.trim(), gateway.value.trim(), fields.get('profile')));
+      feedback('config-error');
+    } catch (error) {
+      selectStage(0, false);
+      const invalid = !/^[a-z][a-z0-9_-]{0,39}$/.test(id.value.trim()) ? id : gateway;
+      invalid.setAttribute('aria-invalid', 'true');
+      feedback('config-error', error.message);
+      invalid.focus();
+      return;
+    }
+  }
+  selectStage(next);
+}
+
+$('setup').addEventListener('submit', event => { event.preventDefault(); move(1); });
+for (const node of [...navigation, ...document.querySelectorAll('[data-go]')]) {
+  node.addEventListener('click', () => move(Number(node.dataset.step ?? node.dataset.go)));
+}
+$('setup').addEventListener('input', event => {
+  event.target.removeAttribute('aria-invalid');
+  feedback('config-error');
+});
+$('use-example').addEventListener('click', () => {
+  id.value = 'app-thu-' + crypto.randomUUID().slice(0, 8);
+  gateway.value = 'http://127.0.0.1:8088/api/core/connector';
+  for (const input of [id, gateway]) input.removeAttribute('aria-invalid');
+  feedback('config-error');
+  id.focus();
+  announce('Đã điền mã mới và địa chỉ Gateway sandbox mặc định.');
+});
+
+$('download').addEventListener('click', async event => {
+  const button = event.currentTarget;
+  const current = config;
+  button.disabled = true;
+  button.textContent = 'Đang tạo gói…';
+  feedback('download-error');
+  let url;
+  try {
+    const response = await fetch('/api/package', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(current),
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!response.ok) throw new Error((await response.json()).message);
+    const anchor = element('a');
+    url = URL.createObjectURL(await response.blob());
+    anchor.href = url;
+    anchor.download = current.id + '-sirocco.zip';
+    anchor.click();
+    announce('Đã tạo gói kết nối dạng ZIP.');
+  } catch (error) {
+    feedback('download-error', error.message || 'Chưa tạo được gói. Kiểm công cụ đang chạy rồi thử lại.');
+  } finally {
+    if (url) setTimeout(() => URL.revokeObjectURL(url), 1000);
+    button.disabled = false;
+    button.textContent = 'Tải gói kết nối (.zip)';
+  }
+});
+
+for (const button of document.querySelectorAll('[data-copy]')) {
+  button.addEventListener('click', async () => {
+    const code = $(button.dataset.copy);
+    try {
+      await navigator.clipboard.writeText(code.textContent);
+      button.textContent = 'Đã sao chép';
+      setTimeout(() => { button.textContent = 'Sao chép'; }, 2000);
+    } catch {
+      const range = new Range();
+      range.selectNodeContents(code);
+      const selection = getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      announce('Đã chọn lệnh. Nhấn Ctrl+C để sao chép.');
+    }
   });
 }
-definitionInput.addEventListener('change', () => {
-  const value = definitionInput.value.trim();
-  definitionInput.setCustomValidity(value && !validDefinition(value) ? 'Mã định nghĩa chứa ký tự không hợp lệ.' : '');
-  if (receipt?.business && receipt.business.definitionId !== value) removeResult();
-});
-receiptInput.addEventListener('change', async () => {
-  const file = receiptInput.files[0];
-  const ticket = ++reading;
-  receipt = undefined;
-  showError('receipt-error', '');
-  renderResults();
-  if (!file) return;
-  try {
-    if (file.size > maxReceiptBytes) throw new Error('Tệp vượt quá 32 KiB. Xuất lại bản đã lọc.');
-    announce('Đang đọc biên nhận.');
-    const candidate = parseReceipt(JSON.parse(await file.text()), configurationUsed, definitionInput.value.trim());
-    if (ticket !== reading) return;
-    receipt = candidate;
-    announce('Đã đọc biên nhận.');
-  } catch (error) {
-    if (ticket !== reading) return;
-    receiptInput.value = '';
-    showError('receipt-error', error instanceof SyntaxError ? 'Tệp JSON chưa hợp lệ. Hãy xuất lại biên nhận.' : error.message);
-    announce('');
-  }
-  renderResults();
-});
-select('#clear').addEventListener('click', () => { removeResult(); renderResults(); receiptInput.focus(); announce('Đã xóa kết quả đang xem.'); });
-go(1, false);
 
+const checkLabels = {
+  credential: 'Credential', contract: 'Hợp đồng v2', 'client-id': 'Đúng mã app', capabilities: 'Đủ quyền',
+  'workflow-ready': 'Flowable', 'storage-ready': 'Kho tệp', 'scanner-ready': 'Bộ quét tệp', 'records-ready': 'Bản ghi',
+};
+function outcome(title, status, text) {
+  const box = element('div', '', 'result ' + status);
+  box.append(element('h3', title), element('p', text));
+  return box;
+}
+
+function renderResults() {
+  const container = $('results');
+  container.replaceChildren();
+  const connection = receipt?.connection;
+  const summary = connection?.status === 'failed' || connection?.status === 'partial'
+    ? [connection.status === 'failed' ? 'Kết nối lỗi' : 'Kết nối chưa kiểm đủ',
+      connection.status, messages[connection.code]?.join(' ') || 'Kiểm cấu hình và chạy lại lệnh kiểm.']
+    : connection?.status === 'passed' ? ['Kết nối đạt', 'passed', 'Đã kiểm đúng mã app, quyền và dịch vụ đã chọn.']
+      : ['Kết nối chưa kiểm', 'unchecked', 'Mở receipt.json để xem kết quả từ backend.'];
+  const status = outcome(...summary);
+  if (connection?.checks?.length) status.append(element('p', 'Đã kiểm: ' + connection.checks.map(check => checkLabels[check]).join(' · '), 'detail'));
+  if (connection?.unchecked?.length) status.append(element('p', 'Chưa xác minh: ' + connection.unchecked.map(service => serviceNames[service]).join(' · '), 'detail'));
+  if (connection?.missingScopes?.length) status.append(element('code', connection.missingScopes.join(', ')));
+  if (connection?.service) status.append(element('p', 'Dịch vụ: ' + serviceNames[connection.service], 'detail'));
+  if (connection?.retryAfterSeconds !== undefined) status.append(element('p', 'Thử lại sau ' + connection.retryAfterSeconds + ' giây.', 'detail'));
+  container.append(status);
+  if (config?.profile === 'workflow') {
+    const run = receipt?.workflow;
+    const box = run?.status === 'passed' ? outcome('Tác vụ đầu tiên hoàn tất', 'passed', 'Core đã xác nhận journal applied và lịch sử tác vụ.')
+      : run?.status === 'failed' ? outcome('Tác vụ chưa hoàn tất', 'failed', messages[run.code].join(' '))
+        : outcome('Tác vụ chưa kiểm', 'unchecked', 'Chạy mẫu BPMN trong sandbox để có kết quả nghiệp vụ.');
+    if (run?.status === 'passed') {
+      const dl = element('dl');
+      for (const [label, value] of [['Quy trình', run.processId], ['Tác vụ', run.taskId], ['Thao tác', run.operationId]]) {
+        dl.append(element('dt', label), element('dd', value));
+      }
+      box.append(dl);
+    }
+    container.append(box);
+  }
+  if (receipt) {
+    const version = receipt.revision ? 'Core ' + receipt.revision.slice(0, 12) : 'Chưa xác minh phiên bản Core';
+    container.append(element('p', version + ' · ' + new Date(receipt.checkedAt).toLocaleString('vi-VN'), 'note'));
+  }
+  $('clear-receipt').hidden = !receipt;
+  diagram();
+}
+
+function normalize(value, current) {
+  if (value.schema === receiptSchema) return parseReceiptV2(value, current);
+  if (current.profile !== 'workflow') throw new Error('Biên nhận định dạng cũ chỉ áp dụng cho Workflow.');
+  const old = parseReceipt(value, current);
+  const c = old.connection;
+  return {
+    checkedAt: old.observedAt, revision: old.coreRevision, workflow: old.business,
+    connection: c && (c.status === 'passed'
+      ? { status: 'passed', checks: ['credential', 'contract', 'client-id', 'capabilities', 'workflow-ready'] }
+      : { status: 'failed', missingScopes: c.missingScopes, service: c.service, code: 'CORE_REJECTED' }),
+    oldAdvice: c?.status === 'failed' ? advice(c) : undefined,
+  };
+}
+
+$('open-receipt').addEventListener('click', () => $('receipt').click());
+$('receipt').addEventListener('change', async event => {
+  const file = event.target.files[0];
+  const current = config;
+  if (!file) return;
+  receipt = undefined;
+  feedback('receipt-error');
+  try {
+    if (file.size > maxReceiptBytes) throw new Error('Chọn biên nhận không quá 32 KiB.');
+    const result = normalize(JSON.parse(await file.text()), current);
+    if (config !== current) return;
+    receipt = result;
+    announce('Đã đọc biên nhận của ứng dụng ' + config.id + '.');
+  } catch (error) {
+    feedback('receipt-error', error instanceof SyntaxError ? 'Tệp JSON chưa hợp lệ.' : error.message);
+  } finally {
+    event.target.value = '';
+    renderResults();
+    if (receipt?.oldAdvice) $('results').firstElementChild.append(element('p', receipt.oldAdvice, 'detail'));
+  }
+});
+$('clear-receipt').addEventListener('click', () => { receipt = undefined; renderResults(); $('open-receipt').focus(); });
+selectStage(0, false);
+import('./topology.mjs').then(({ createTopology }) => {
+  updateDiagram = createTopology($('topology-canvas'), $('diagram'));
+  diagram();
+}).catch(() => {});

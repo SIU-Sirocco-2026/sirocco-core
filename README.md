@@ -56,6 +56,10 @@ Identity có cấu hình demo tương thích SchoolOps. Tài khoản mẫu và p
 
 Xem [lịch sử thay đổi](CHANGELOG.md), giấy phép [Apache-2.0](LICENSE), [NOTICE](NOTICE), [nguồn gốc mã](docs/PROVENANCE.md) và [giấy phép phụ thuộc](THIRD_PARTY_NOTICES.md).
 
+## Kết nối ứng dụng bên thứ ba
+
+[Dùng công cụ web hướng dẫn](tools/sirocco-integration-guide/README.md) để tạo gói cấu hình, bàn giao quyền và kiểm tra từ backend. Công cụ chạy riêng với Core.
+
 ## Đóng gói cho SchoolOps
 
 Chạy `node scripts/pack-core.mjs OUTPUT_DIRECTORY` từ checkout sạch. Lệnh lấy Git source tại commit hiện tại, build và pack trong image Linux đã ghim digest. Dùng tarball và tệp SHA-256 tạo ra để khóa đúng bản ở SchoolOps. Máy Windows và Linux đều dùng cùng lệnh.

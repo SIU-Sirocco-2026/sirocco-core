@@ -1,0 +1,21 @@
+{
+  "name": "sirocco-integration-guide",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": { "node": ">=22.16.0" },
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node server.mjs",
+    "pack:local": "node pack.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@fontsource/be-vietnam-pro": "5.3.0",
+    "express": "5.3.0",
+    "fflate": "0.8.3",
+    "three": "0.187.0"
+  },
+  "devDependencies": { "esbuild": "0.28.2" }
+}

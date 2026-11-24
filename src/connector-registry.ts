@@ -40,14 +40,19 @@ export async function migrateConnectorRegistry(
   );
 }
 /** Explicit operator action. Never seeded on startup: a restart must not undo revocation. */
-export async function provisionConnectorClient(pool: pg.Pool, raw: unknown) {
+export async function provisionConnectorClient(pool: pg.Pool, raw: unknown, createOnly = false) {
   const input = clientSchema.parse(raw);
   if (new Set(input.scopes).size !== input.scopes.length)
     throw new Error("Duplicate connector scope");
-  await pool.query(
-    "INSERT INTO connector_clients(id,credential_hash,scopes) VALUES($1,$2,$3) ON CONFLICT(id) DO UPDATE SET credential_hash=excluded.credential_hash, scopes=excluded.scopes, enabled=true, updated_at=now()",
+  const conflict = createOnly
+    ? "ON CONFLICT(id) DO NOTHING"
+    : "ON CONFLICT(id) DO UPDATE SET credential_hash=excluded.credential_hash, scopes=excluded.scopes, enabled=true, updated_at=now()";
+  const result = await pool.query(
+    "INSERT INTO connector_clients(id,credential_hash,scopes) VALUES($1,$2,$3) " + conflict,
     [input.id, input.credentialHash, input.scopes],
   );
+  if (createOnly && result.rowCount !== 1)
+    throw new Error("Mã client đã được dùng. Chọn mã mới để tạo kết nối.");
 }
 // Chỉ hạ quyền; không thay credential, bật lại client hoặc tạo client mới.
 export async function restrictConnectorClientScopes(pool: Pick<pg.Pool, "query">, raw: unknown) {

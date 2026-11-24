@@ -5,6 +5,8 @@
 
 EcoTrack 2025 là ví dụ backend: chọn một bản ghi quan trắc trong MongoDB, lưu snapshot được kiểm dịch ở Core, tạo workflow xác minh, rồi ghi kết quả đối soát trở lại MongoDB. Xem [adapter EcoTrack 2025 tại bản đã kiểm](https://github.com/SIU-Sirocco-2025/Eco-Track/tree/8e6fae50bc0dbcef292f0e4401bd32addfb13f2b/integrations/sirocco).
 
+Có thể dùng [công cụ web chạy riêng](../tools/sirocco-integration-guide/README.md) để lấy gói manifest, cấu hình và lệnh kiểm chạy ngay trong môi trường backend.
+
 ## Chọn mức tích hợp
 
 | Nhu cầu | Phần cần làm |
