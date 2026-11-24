@@ -144,7 +144,7 @@ async function sample(client, config) {
   let taskId = journal?.resource?.taskId;
   if (journal?.state !== 'applied') {
     if (!taskId) {
-      const tasks = await workflow('tasks.list', { processId });
+      const { data: tasks } = await workflow('tasks.list', { processId });
       if (!Array.isArray(tasks) || tasks.length !== 1 || tasks[0].assignee !== 'internal-review') {
         throw new CheckFailure('SAMPLE_FAILED');
       }
@@ -154,7 +154,7 @@ async function sample(client, config) {
     await workflow('tasks.complete', { taskId, variables: { reportChecked: true } }, operationId);
     journal = await client.request('/operations/' + operationId);
   }
-  const history = await workflow('tasks.ended', { taskId, processId });
+  const { data: history } = await workflow('tasks.ended', { taskId, processId });
   if (!id(taskId) || journal?.state !== 'applied' || journal.resource.processId !== processId
     || journal.resource.taskId !== taskId || !Array.isArray(history) || history.length !== 1
     || history[0].id !== taskId || !history[0].endTime || history[0].deleteReason) {
