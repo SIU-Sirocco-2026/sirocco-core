@@ -1,0 +1,27 @@
+name: Báo lỗi Core
+description: Gửi thông tin để đội có thể tái hiện lỗi.
+body:
+  - type: markdown
+    attributes:
+      value: Giữ token, khóa, dữ liệu cá nhân và chi tiết lỗ hổng ngoài issue. Với vấn đề bảo mật, dùng [hướng dẫn báo riêng](https://github.com/SIU-Sirocco-2026/sirocco-core/blob/main/SECURITY.md).
+  - type: input
+    id: version
+    attributes:
+      label: Phiên bản Core
+      description: Ghi tag hoặc SHA đang chạy.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Cách gặp lỗi
+      description: Ghi môi trường, thành phần hoặc API liên quan và từng bước đã làm.
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: Kết quả mong đợi và kết quả thực tế
+      description: Dán mã lỗi hoặc đoạn log đã che thông tin nhạy cảm nếu có.
+    validations:
+      required: true

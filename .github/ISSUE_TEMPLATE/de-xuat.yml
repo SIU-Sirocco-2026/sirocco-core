@@ -1,0 +1,22 @@
+name: Đề xuất cải tiến
+description: Mô tả việc ứng dụng hoặc người vận hành cần làm với Core.
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Tình huống hiện tại
+      description: Ai gặp vướng mắc, ở bước nào và đang xử lý bằng cách nào?
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Kết quả cần đạt
+      description: Mô tả hành vi mong muốn và cách kiểm tra khi đã có thay đổi.
+    validations:
+      required: true
+  - type: textarea
+    id: compatibility
+    attributes:
+      label: Ảnh hưởng đến tích hợp hiện có
+      description: Ghi các app, API, cấu hình hoặc dữ liệu cũ cần tiếp tục hoạt động nếu biết.
