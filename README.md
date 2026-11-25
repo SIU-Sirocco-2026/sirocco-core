@@ -72,6 +72,6 @@ EcoTrack dùng dữ liệu PM2.5 giả lập để mở một phiếu xác minh.
 ## Tài liệu và đóng góp
 
 - **Tích hợp** · [OpenAPI](docs/openapi.yaml) · [Di trú Connector v1 → v2](docs/CONNECTOR-MIGRATION.md)
-- **Vận hành** · [Sao lưu và phục hồi tệp](docs/BACKUP-FILE.md) · [Đóng gói Core và SDK](docs/BAN-PHAT-HANH.md)
+- **Vận hành** · [Sao lưu và phục hồi tệp](docs/BACKUP-FILE.md) · [Đóng gói Core và SDK](docs/BAN-PHAT-HANH.md#đóng-gói-core-và-sdk)
 - **Dự án** · [Gửi góp ý](https://github.com/SIU-Sirocco-2026/sirocco-core/issues) · [Đóng góp](CONTRIBUTING.md) · [Quy tắc ứng xử](CODE_OF_CONDUCT.md) · [Báo vấn đề bảo mật](SECURITY.md)
 - **Phát hành** · [Changelog](CHANGELOG.md) · [Apache-2.0](LICENSE) · [NOTICE](NOTICE) · [Giấy phép phụ thuộc](THIRD_PARTY_NOTICES.md) · [Nguồn gốc mã](docs/PROVENANCE.md)

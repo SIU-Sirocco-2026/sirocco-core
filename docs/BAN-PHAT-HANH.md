@@ -19,6 +19,16 @@ pnpm demo:verify
 
 Chọn project Compose riêng khi dựng cạnh hệ thống khác. Xem [kiểm điều kiện cài](INSTALL-CHECKS.md). Đặt `CORE_CONNECTOR_MODE=scoped` trước khi khởi động môi trường dùng để kết nối app.
 
+## Đóng gói Core và SDK
+
+Từ checkout sạch, chạy lệnh sau với Docker đang hoạt động.
+
+```sh
+node scripts/pack-core.mjs OUTPUT_DIRECTORY
+```
+
+Lệnh dựng trong image Linux đã ghim và ghi gói SDK cùng SHA-256 vào thư mục đầu ra. [Nguồn gốc mã và cách xác định commit của gói](PROVENANCE.md).
+
 ## Chạy công cụ kết nối
 
 ```sh

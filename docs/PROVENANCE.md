@@ -19,6 +19,6 @@ Giữ [LICENSE](../LICENSE) và [NOTICE](../NOTICE) khi phân phối. [REUSE.tom
 
 ## Đối chiếu bản phát hành
 
-Gói nguồn và SDK dựng bằng `scripts/pack-core.mjs` có `SOURCE-REVISION` ghi commit đã dùng. Manifest phát hành ghi commit của Core runtime, commit dùng dựng SDK và SHA-256 của từng gói. Khi SchoolOps ghim một SDK khác phiên bản runtime, ghi riêng cả hai để người cài tải đúng mã nguồn. [Cách dựng SDK từ nguồn](../README.md#đóng-gói-cho-schoolops)
+Gói nguồn và SDK dựng bằng `scripts/pack-core.mjs` có `SOURCE-REVISION` ghi commit đã dùng. Manifest phát hành ghi commit của Core runtime, commit dùng dựng SDK và SHA-256 của từng gói. Khi SchoolOps ghim một SDK khác phiên bản runtime, ghi riêng cả hai để người cài tải đúng mã nguồn. [Cách dựng SDK từ nguồn](BAN-PHAT-HANH.md#đóng-gói-core-và-sdk)
 
 Nhóm dùng công cụ `legal:audit` của SchoolOps để tạo `dependency-inventory.json`, `sbom.cdx.json` và `THIRD_PARTY_NOTICES.txt` cho Core. Với hai checkout nằm cạnh nhau, cài dependency bằng lockfile của Core rồi chạy `pnpm legal:audit --project ../sirocco-core` từ SchoolOps. Lưu báo cáo cùng SHA của Core và SHA-256 của lockfile. Kết quả bao phủ các gói được cài trên nền tảng chạy kiểm. [Mã nguồn công cụ kiểm kê](https://github.com/SIU-Sirocco-2026/sirocco-schoolops/blob/main/scripts/license-audit.mjs)
