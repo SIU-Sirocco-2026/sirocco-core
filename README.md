@@ -1,30 +1,16 @@
-![Sirocco Core, nền tảng DX-OS headless của Team Sirocco](docs/media/sirocco-core-banner.png)
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+<img align="right" src="docs/media/team-sirocco-logo.png" width="80" alt="Logo đội Sirocco">
 
 # Sirocco Core
 
-Sirocco Core cung cấp Identity/SSO, API Gateway, PostgreSQL, kho tệp SeaweedFS, kiểm dịch ClamAV và workflow Flowable cho ứng dụng gọi qua HTTP. Repo này build API và worker Foundation độc lập. SchoolOps chạy trong deployment riêng.
+**Một nền tảng headless cho ứng dụng cần đăng nhập, xử lý dữ liệu và chạy quy trình qua API.** Mỗi ứng dụng giữ giao diện và nghiệp vụ riêng. Sirocco Core cung cấp các dịch vụ dùng chung qua Gateway.
 
-## Kiến trúc
+[Chạy thử](#chạy-thử) · [Kết nối ứng dụng](#kết-nối-ứng-dụng) · [Video demo](https://github.com/SIU-Sirocco-2026/sirocco-core/releases/download/v0.2.0/Sirocco-Core-EcoTrack-Ban-Nop.mp4) · [Bản phát hành](https://github.com/SIU-Sirocco-2026/sirocco-core/releases)
 
-![EcoTrack và backend ứng dụng gọi Core qua APISIX. Core dùng Keycloak, Flowable, PostgreSQL, SeaweedFS và ClamAV.](docs/media/core-kien-truc.png)
+## Chạy thử
 
-## Bản kiểm OLP 2026
-
-[Sirocco Core v0.2.0](https://github.com/SIU-Sirocco-2026/sirocco-core/releases/tag/v0.2.0) có gói nguồn, công cụ kết nối và video demo. Dùng cặp phiên bản ghi trong `DEPENDENCIES.json` để dựng cùng [Eco-Track v1.2.0](https://github.com/SIU-Sirocco-2025/Eco-Track-Sirocco/releases/tag/v1.2.0). [Hướng dẫn dựng và trình diễn](docs/BAN-PHAT-HANH.md).
-
-EcoTrack dùng Core để xác minh bản chụp PM2.5 tổng hợp và xử lý một phản ánh qua hai vai. Sau khi Core đã ghi nhưng EcoTrack mất phản hồi, app khởi động lại và hiển thị kết luận trên đúng phiếu. Client Python kết nối với credential riêng và hoàn tất một tác vụ. Một ca riêng kiểm ghi hai phiên bản của bản ghi cấu trúc qua Gateway.
-
-[Nhật ký kiểm bản RC2 và sơ đồ phục hồi](docs/OLP-2026.md#kết-quả-đã-quan-sát).
-
-## Chạy Core
-
-Để kết nối phần mềm khác, đọc [hướng dẫn kết nối ứng dụng](docs/CONNECT-AN-APPLICATION.md): đầu vào hai bên cần cung cấp, kiểm manifest, cấp client, triển khai workflow, giảm quyền runtime và đối soát lỗi. Công cụ `scripts/connector-check.mjs` kiểm cấu hình offline hoặc kiểm kết nối bằng `--live` mà không tạo tài nguyên.
-
-Khi triển khai BPMN mới, xem [cách giữ phiên bản cho hồ sơ đang chạy](docs/WORKFLOW-VERSIONS.md).
-
-Ứng dụng có thể đăng ký schema, lưu và đọc lại các phiên bản bản ghi qua connector v2. Xem [hợp đồng dịch vụ bản ghi](docs/STRUCTURED-RECORDS.md) để cấp scope, ghi theo phiên bản kỳ vọng và đối chiếu tham chiếu chứng cứ.
-
-Cài Git, Docker Compose và Node theo `.nvmrc`, rồi chạy từ checkout Core. [Hướng dẫn kiểm điều kiện cài](docs/INSTALL-CHECKS.md) giải thích cổng, project, network và dữ liệu volume được dùng lại.
+Cần Git, Docker Compose và Node.js theo [`.nvmrc`](.nvmrc). Phiên bản pnpm được ghim trong [`package.json`](package.json). Chạy từ thư mục mã nguồn Core.
 
 ```sh
 corepack enable
@@ -34,16 +20,29 @@ pnpm demo:up
 pnpm demo:verify
 ```
 
-Cấu hình local mặc định dùng gateway `http://localhost:8088` và Identity `http://localhost:8180`. Chọn cổng riêng bằng `SIROCCO_WEB_PORT` và `SIROCCO_AUTH_PORT` trước khi init. Để chuẩn bị kết nối SchoolOps, đặt thêm `SIROCCO_APP_WEB_PORT` trước lần khởi tạo đầu tiên và chạy `pnpm demo:core:link:init` để tạo credential server, network riêng và cấu hình connector v2. Sau khi Core khởi động, chạy `pnpm demo:core:link:register` để cấp quyền cho client đã cấu hình. Truy cập `/api/health/ready` để xem trạng thái. Dùng [OpenAPI](docs/openapi.yaml) và [client mẫu](examples/headless-client/README.md) để gọi tác vụ và tệp.
+`pnpm demo:verify` chạy một client độc lập qua Gateway để kiểm đăng nhập, workflow và tệp. Gateway mặc định ở `http://localhost:8088`. Dùng `/api/health/ready` để xem Core đã sẵn sàng chưa.
 
-Identity có cấu hình demo tương thích SchoolOps. Tài khoản mẫu và password grant chỉ phục vụ diễn tập local. Giữ `.env`, cấu hình sinh và credential connector ở nơi riêng. Connector v2 cấp scope cho từng ứng dụng server và kiểm quyền đối với definition, process, task và tệp. Các ứng dụng gọi cùng hợp đồng typed HTTP. Xem [hợp đồng connector](docs/CONNECTOR-CONTRACT.md), [client độc lập](examples/independent-client/README.md) và [di trú từ v1](docs/CONNECTOR-MIGRATION.md). Bản clone này được tách từ `packages/core` tại SchoolOps commit `b654b46a4db7c43660a3c44902953247d3756f90`. Hạ tầng và client mẫu được đưa sang từ cùng commit.
+[Kiểm cổng, Docker và dữ liệu local](docs/INSTALL-CHECKS.md) · [Dựng đúng bản phát hành từ tarball](docs/BAN-PHAT-HANH.md)
 
-Xem [lịch sử thay đổi](CHANGELOG.md), giấy phép [Apache-2.0](LICENSE), [NOTICE](NOTICE), [nguồn gốc mã](docs/PROVENANCE.md) và [giấy phép phụ thuộc](THIRD_PARTY_NOTICES.md).
+## Kết nối ứng dụng
 
-## Kết nối ứng dụng bên thứ ba
+Mở [công cụ kết nối](tools/sirocco-integration-guide/README.md), chọn dịch vụ rồi tải ZIP cho backend. Người vận hành cấp quyền trên Core. Lập trình viên chạy lệnh kiểm ở backend và mở `receipt.json` để xem kết quả.
 
-[Dùng công cụ web hướng dẫn](tools/sirocco-integration-guide/README.md) để tạo gói cấu hình, bàn giao quyền và kiểm tra từ backend. Công cụ chạy riêng với Core.
+- [Tích hợp backend qua Connector v2](docs/CONNECT-AN-APPLICATION.md) · [Chạy client HTTP độc lập](examples/independent-client/README.md)
+- [Đăng nhập qua Keycloak và OIDC](docs/IDENTITY-ONBOARDING.md)
 
-## Đóng gói cho SchoolOps
+## Kiến trúc
 
-Chạy `node scripts/pack-core.mjs OUTPUT_DIRECTORY` từ checkout sạch. Lệnh lấy Git source tại commit hiện tại, build và pack trong image Linux đã ghim digest. Dùng tarball và tệp SHA-256 tạo ra để khóa đúng bản ở SchoolOps. Máy Windows và Linux đều dùng cùng lệnh.
+![Backend của EcoTrack và app mẫu gọi Core qua APISIX. Flowable chạy quy trình, PostgreSQL lưu bản ghi, SeaweedFS giữ tệp và ClamAV kiểm dịch. Trình duyệt EcoTrack đăng nhập qua Keycloak.](docs/media/core-kien-truc.png)
+
+**Xem trong EcoTrack.** Ca thử dùng dữ liệu PM2.5 giả lập. Sau khi Core đã ghi kết luận mà phản hồi bị mất, EcoTrack khởi động lại và đưa kết luận về đúng phiếu. [EcoTrack v1.2.0](https://github.com/SIU-Sirocco-2025/Eco-Track-Sirocco/releases/tag/v1.2.0) · [Gói và bằng chứng v0.2.0](https://github.com/SIU-Sirocco-2026/sirocco-core/releases/tag/v0.2.0)
+
+## Tài liệu và đóng góp
+
+- **API** · [OpenAPI](docs/openapi.yaml) · [Hợp đồng Connector](docs/CONNECTOR-CONTRACT.md) · [API bản ghi](docs/STRUCTURED-RECORDS.md)
+- **Vận hành** · [Phiên bản BPMN](docs/WORKFLOW-VERSIONS.md) · [Di trú Connector](docs/CONNECTOR-MIGRATION.md) · [Sao lưu](docs/BACKUP-FILE.md)
+- **Dự án** · [Issue](https://github.com/SIU-Sirocco-2026/sirocco-core/issues) · [Changelog](CHANGELOG.md) · [Apache-2.0](LICENSE) · [NOTICE](NOTICE) · [Giấy phép phụ thuộc](THIRD_PARTY_NOTICES.md) · [Nguồn gốc mã](docs/PROVENANCE.md)
+
+### Đóng gói cho SchoolOps
+
+Từ checkout sạch, chạy `node scripts/pack-core.mjs OUTPUT_DIRECTORY`. Lệnh đóng gói trong image Linux đã ghim và trả SDK kèm SHA-256 để SchoolOps dùng đúng phiên bản. [Kết nối và di trú SchoolOps](docs/CONNECTOR-MIGRATION.md).

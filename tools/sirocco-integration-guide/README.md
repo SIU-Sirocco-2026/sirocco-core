@@ -48,4 +48,4 @@ Giữ `.sirocco-definition.json` và `.sirocco-run.json`. Chạy lại từ cùn
 
 ## Kiểm tra và giấy phép
 
-Chạy `npm test` sau khi build. `LICENSE` và `NOTICE` áp dụng cho phần mã nhóm phát triển. Gói ZIP kèm `THIRD-PARTY.txt` cho các thư viện đã đóng gói trong lệnh kiểm. Web dùng Three.js theo MIT, Be Vietnam Pro theo OFL-1.1, Express theo MIT và fflate theo giấy phép trong package đã cài. [Thông báo riêng cho logo](NOTICE).
+Chạy `npm test` sau khi build. `LICENSE` và `NOTICE` áp dụng cho phần mã nhóm phát triển. Gói ZIP kèm `THIRD-PARTY.txt` cho các thư viện đã đóng gói trong lệnh kiểm. Công cụ dùng Be Vietnam Pro, Express và fflate theo giấy phép của từng gói. [Thông báo riêng cho logo](NOTICE).
