@@ -17,8 +17,12 @@ if (
   throw new Error(
     "Initialize a new v2 link, or complete the documented legacy migration before registering.",
   );
+const [option, scopes, ...extra] = process.argv.slice(2);
+const action = option?.slice(2) || "register";
+if (extra.length || (option && (!["--create", "--grant", "--revoke"].includes(option) || (action === "create" ? scopes : !scopes))))
+  throw new Error("Dùng register-core-link.mjs [--create | --grant <scopes> | --revoke <scopes>].");
+const defaults = "workflow.read,workflow.deploy,workflow.start,workflow.complete,workflow.assign,objects.read,objects.write,objects.promote,scanner.scan";
 ensureDocker();
-// This explicit operator command can enable a revoked client. Normal startup never provisions clients.
 console.log(
   compose(
     [
@@ -29,9 +33,9 @@ console.log(
       "api",
       "node",
       "scripts/connector-client.mjs",
-      "register",
+      action,
       link.CORE_CONNECTOR_CLIENT_ID,
-      "workflow.read,workflow.deploy,workflow.start,workflow.complete,workflow.assign,objects.read,objects.write,objects.promote,scanner.scan",
+      scopes || defaults,
     ],
     {
       env: {

@@ -5,6 +5,7 @@ import {
   credentialHash,
   migrateConnectorRegistry,
   provisionConnectorClient,
+  changeConnectorClientScopes,
   connectorScopes,
   restrictConnectorClientScopes,
 } from "../dist/connector-registry.js";
@@ -12,17 +13,17 @@ const [command, id, scopeText, ...extra] = process.argv.slice(2);
 if (
   !process.env.DATABASE_URL ||
   extra.length ||
-  !["create", "register", "restrict", "disable", "list"].includes(command)
+  !["create", "register", "grant", "revoke", "restrict", "disable", "list"].includes(command)
 )
   throw new Error(
-    "Usage: connector-client.mjs create|register|restrict <id> <comma-scopes> | disable <id> | list; DATABASE_URL is required",
+    "Usage: connector-client.mjs create|register|grant|revoke|restrict <id> <comma-scopes> | disable <id> | list; DATABASE_URL is required",
   );
 const pool = new pg.Pool({
   connectionString: process.env.DATABASE_URL,
   connectionTimeoutMillis: 5000,
 });
 try {
-  if (command === "create" || command === "register") {
+  if (["create", "register", "grant", "revoke"].includes(command)) {
     const token = process.env.CORE_CLIENT_TOKEN;
     if (!token || token.length < 32 || token.length > 512)
       throw new Error(
@@ -32,12 +33,14 @@ try {
     if (!scopes?.length || scopes.some((s) => !connectorScopes.includes(s)))
       throw new Error("Explicit supported scopes are required");
     await migrateConnectorRegistry(pool);
-    await provisionConnectorClient(pool, {
-      id,
-      credentialHash: credentialHash(token),
-      scopes,
-    }, command === "create");
-    console.log("Đã " + (command === "create" ? "tạo" : "đăng ký lại") + " client " + id + ".");
+    const input = { id, credentialHash: credentialHash(token), scopes };
+    if (command === "grant" || command === "revoke") {
+      await changeConnectorClientScopes(pool, input, command);
+      console.log((command === "grant" ? "Đã cấp thêm" : "Đã rút") + " scope cho client " + id + ".");
+    } else {
+      await provisionConnectorClient(pool, input, command === "create");
+      console.log("Đã " + (command === "create" ? "tạo" : "đăng ký lại") + " client " + id + ".");
+    }
   } else if (command === "restrict") {
     await restrictConnectorClientScopes(pool, { id, scopes: scopeText?.split(",") });
     console.log("Đã giảm quyền client " + id + "; credential và trạng thái thu hồi được giữ nguyên.");

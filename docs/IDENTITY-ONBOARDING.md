@@ -59,3 +59,10 @@ EcoTrack có mẫu tại `integrations/sirocco/oidc-client.json`. Đổi callbac
 ## Kiểm nghiệm thu
 
 Kiểm người có role, người thiếu role, người có role nhưng được giao task khác, callback dùng lại và phiên hết hạn. Chạy lại apply với cùng secret phải trả unchanged. Thử secret khác và client bị disable phải bị chặn. Các kiểm thử này bổ sung cho bước kiểm cấu hình, vì preview không chạy phiên đăng nhập của người dùng.
+
+
+## Quản lý tài khoản qua Core
+
+Trong Core chạy connector v2 ở chế độ scoped, operator có thể bật luồng quản lý tài khoản cho một ứng dụng. Chạy \`node scripts/configure-identity-admin.mjs\` sau khi Keycloak sẵn sàng, rồi dựng lại Core API để nhận cấu hình service account. Với connector đã hoạt động, chạy \`node scripts/register-core-link.mjs --grant identity.manage\`. Lệnh giữ các scope hiện có và từ chối connector đã bị thu hồi. Để rút quyền, dùng \`--revoke identity.manage\`.
+
+Ứng dụng gọi \`GET /api/identity-admin/accounts\`, \`POST /api/identity-admin/accounts/prepare\` và \`POST /api/identity-admin/accounts/complete\` bằng credential connector và JWT của quản trị viên Core. Core tạo danh tính Keycloak ở trạng thái khóa, liên kết qua issuer và subject, yêu cầu đổi mật khẩu ban đầu và lưu nhật ký thao tác. Ứng dụng chịu trách nhiệm đồng bộ membership cục bộ trước khi gọi \`complete\`. Vai trò gửi trong yêu cầu chỉ là dữ liệu đối soát. API cấp danh tính không cấp vai trò realm hoặc quyền quản trị Core.

@@ -5,7 +5,8 @@ import type pg from "pg";
 import { z } from "zod";
 import { HttpError } from "./errors.js";
 import { SCOPED_CONNECTOR_SCOPES } from "./connector-contract.js";
-export const connectorScopes = SCOPED_CONNECTOR_SCOPES;
+export const identityManageScope = "identity.manage";
+export const connectorScopes = [...SCOPED_CONNECTOR_SCOPES, identityManageScope] as const;
 const clientSchema = z
   .object({
     id: z.string().regex(/^[a-z][a-z0-9_-]{0,39}$/),
@@ -54,6 +55,26 @@ export async function provisionConnectorClient(pool: pg.Pool, raw: unknown, crea
   if (createOnly && result.rowCount !== 1)
     throw new Error("Mã client đã được dùng. Chọn mã mới để tạo kết nối.");
 }
+// Cấp thêm scope cho client đang hoạt động, giữ credential và các quyền hiện có.
+export async function changeConnectorClientScopes(
+  pool: Pick<pg.Pool, "query">,
+  raw: unknown,
+  action: "grant" | "revoke",
+) {
+  const input = clientSchema.parse(raw);
+  if (new Set(input.scopes).size !== input.scopes.length)
+    throw new Error("Không được lặp scope.");
+  const nextScopes = action === "grant"
+    ? "SELECT DISTINCT scope FROM unnest(scopes || $3::text[]) AS s(scope) ORDER BY scope"
+    : "SELECT scope FROM unnest(scopes) AS s(scope) WHERE NOT scope=ANY($3::text[])";
+  const result = await pool.query(
+    "UPDATE connector_clients SET scopes=ARRAY(" + nextScopes + "),updated_at=now() WHERE id=$1 AND credential_hash=$2 AND enabled",
+    [input.id, input.credentialHash, input.scopes],
+  );
+  if (result.rowCount !== 1)
+    throw new Error("Client đã bị thu hồi, không tồn tại hoặc credential không khớp.");
+}
+
 // Chỉ hạ quyền; không thay credential, bật lại client hoặc tạo client mới.
 export async function restrictConnectorClientScopes(pool: Pick<pg.Pool, "query">, raw: unknown) {
   const input = clientSchema.omit({ credentialHash: true }).parse(raw);
