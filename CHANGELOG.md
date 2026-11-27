@@ -1,6 +1,12 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # Lịch sử thay đổi Sirocco Core
 
+## 0.2.1-rc.2
+
+- Tích hợp API quản lý danh tính và quyền theo phạm vi để quản trị tài khoản SchoolOps.
+- Giữ các hợp đồng workflow, tệp và bản ghi cấu trúc cho những ứng dụng đang dùng Core.
+- Ghi giấy phép trong mã công cụ tích hợp, tách gói nguồn và SDK theo cùng commit để kiểm lại khi cài SchoolOps.
+
 ## [v0.2.0](https://github.com/SIU-Sirocco-2026/sirocco-core/releases/tag/v0.2.0) - 2026-11-25
 
 ### Added

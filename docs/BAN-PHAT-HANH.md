@@ -1,11 +1,11 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-# Dựng và trình diễn Sirocco Core v0.2.0
+# Dựng Sirocco Core từ bản phát hành
 
-Tải gói nguồn từ [Sirocco Core v0.2.0](https://github.com/SIU-Sirocco-2026/sirocco-core/releases/tag/v0.2.0). `DEPENDENCIES.json` ghim commit Core và EcoTrack. Đối chiếu mã SHA-256 trong `SHA256SUMS` trước khi giải nén.
+Chọn đúng phiên bản trong [GitHub Releases](https://github.com/SIU-Sirocco-2026/sirocco-core/releases). Với bộ nộp PoF, dùng gói nguồn Core và SchoolOps trong cùng bộ bàn giao. Manifest ghi SHA nguồn và phiên bản của hai thành phần. Đối chiếu SHA-256 trong `SHA256SUMS` trước khi giải nén.
 
 ## Dựng Core
 
-Cài Node.js theo `.nvmrc`, Git và Docker Compose. Giải nén `sirocco-core-0.2.0-source.tar.gz` rồi chạy từ thư mục nguồn.
+Cài Node.js theo `.nvmrc`, Git, pnpm theo `package.json` và Docker Compose. Giải nén `sirocco-core-<phiên-bản>-source.tar.gz` vào thư mục mới, rồi vào thư mục `sirocco-core` vừa giải nén. Tệp `SOURCE-REVISION` cho biết commit được dùng khi dựng.
 
 ```sh
 corepack enable
@@ -29,6 +29,8 @@ node scripts/pack-core.mjs OUTPUT_DIRECTORY
 
 Lệnh dựng trong image Linux đã ghim và ghi gói SDK cùng SHA-256 vào thư mục đầu ra. [Nguồn gốc mã và cách xác định commit của gói](PROVENANCE.md).
 
+SchoolOps lấy gói SDK từ đầu ra Core tương ứng. SDK và source tarball của Core dùng cùng `SOURCE-REVISION`. Phát hành gói SDK ở phía Core để SchoolOps có thể tải riêng theo manifest.
+
 ## Chạy công cụ kết nối
 
 ```sh
@@ -46,4 +48,4 @@ Tải gói nguồn [Eco-Track v1.2.0](https://github.com/SIU-Sirocco-2025/Eco-Tr
 
 [Client Python](../examples/independent-client/README.md) chạy một quy trình với credential riêng. [Hợp đồng Connector](CONNECTOR-CONTRACT.md) mô tả scope, biên nhận và cách đối soát.
 
-Video trình bày kiến trúc, một lượt kết nối từ backend qua công cụ web và ca EcoTrack. Đoạn kiến trúc và EcoTrack giữ tư liệu từ lượt quay trước. Cảnh công cụ web dùng giao diện phân phối trong bản này. Tài sản `KIEM-THU.json` ghi phép thử riêng của đúng hai commit phát hành.
+Video của v0.2.0 trình bày kiến trúc, công cụ web kết nối backend và ca EcoTrack. Xem `KIEM-THU.json` trên release v0.2.0 để đối chiếu hai commit trong lượt quay đó.

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 export const scopes = Object.freeze(['workflow.read', 'workflow.start', 'workflow.complete']);
 export const setupScopes = [...scopes, 'workflow.deploy'];
 export const maxReceiptBytes = 32768;

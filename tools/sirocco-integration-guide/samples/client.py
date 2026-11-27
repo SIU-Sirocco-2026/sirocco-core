@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Ứng dụng thử Core qua urllib và thư viện chuẩn Python."""
 import hashlib
 import json
