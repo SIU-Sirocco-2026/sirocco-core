@@ -1,6 +1,17 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # Lịch sử thay đổi Sirocco Core
 
+## [v0.2.1](https://github.com/SIU-Sirocco-2026/sirocco-core/releases/tag/v0.2.1) - 2026-11-28
+
+### Added
+
+- Ghi rõ các trường `VerifiedScanReceipt` (`objectKey`, `checksum`, `size`, `scanVersion`, `scannedAt`) do `promoteWithReceipt()` trả về trong `docs/CONNECTOR-CONTRACT.md`.
+
+### Changed
+
+- Chốt phiên bản phát hành chính thức `v0.2.1` trên nhánh `main` từ ứng viên `v0.2.1-rc.2`.
+- Cập nhật liên kết phát hành trong `README.md` và `docs/BAN-PHAT-HANH.md`, ghi rõ video tham chiếu từ mốc `v0.2.0`.
+
 ## 0.2.1-rc.2
 
 - Tích hợp API quản lý danh tính và quyền theo phạm vi để quản trị tài khoản SchoolOps.

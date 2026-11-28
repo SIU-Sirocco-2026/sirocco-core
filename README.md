@@ -6,7 +6,7 @@
 
 Sirocco Core là nền tảng headless cho ứng dụng cần đăng nhập, chạy quy trình, ghi dữ liệu và lưu tệp qua HTTP. Mỗi ứng dụng giữ giao diện và nghiệp vụ riêng. Backend gọi các dịch vụ dùng chung qua Gateway.
 
-[Chạy thử](#chạy-thử) · [Kết nối ứng dụng](#kết-nối-ứng-dụng) · [Video demo](https://github.com/SIU-Sirocco-2026/sirocco-core/releases/download/v0.2.0/Sirocco-Core-EcoTrack-Ban-Nop.mp4) · [Bản phát hành](https://github.com/SIU-Sirocco-2026/sirocco-core/releases)
+[Chạy thử](#chạy-thử) · [Kết nối ứng dụng](#kết-nối-ứng-dụng) · [Video demo (bản v0.2.0)](https://github.com/SIU-Sirocco-2026/sirocco-core/releases/download/v0.2.0/Sirocco-Core-EcoTrack-Ban-Nop.mp4) · [Bản phát hành mới nhất](https://github.com/SIU-Sirocco-2026/sirocco-core/releases/latest)
 
 ## Chạy thử
 
@@ -67,7 +67,7 @@ Biên nhận xác nhận khả năng truy cập và độ sẵn sàng của dị
 
 EcoTrack dùng dữ liệu PM2.5 giả lập để mở một phiếu xác minh. Core ghi kết luận, nhưng phản hồi về EcoTrack bị gián đoạn. Sau khi khởi động lại, EcoTrack đối soát với Core và gắn kết luận vào đúng phiếu.
 
-[Ảnh động mô tả ca đối soát](docs/media/ecotrack-doi-soat.gif) · [Video demo thực tế](https://github.com/SIU-Sirocco-2026/sirocco-core/releases/download/v0.2.0/Sirocco-Core-EcoTrack-Ban-Nop.mp4) · [Bản phát hành và kết quả kiểm thử](https://github.com/SIU-Sirocco-2026/sirocco-core/releases/tag/v0.2.0)
+[Ảnh động mô tả ca đối soát](docs/media/ecotrack-doi-soat.gif) · [Video demo (bản v0.2.0)](https://github.com/SIU-Sirocco-2026/sirocco-core/releases/download/v0.2.0/Sirocco-Core-EcoTrack-Ban-Nop.mp4) · [Bản phát hành và kết quả kiểm thử (v0.2.1)](https://github.com/SIU-Sirocco-2026/sirocco-core/releases/tag/v0.2.1)
 
 ## Tài liệu và đóng góp
 

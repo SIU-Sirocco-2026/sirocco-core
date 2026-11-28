@@ -44,8 +44,8 @@ Mở `http://127.0.0.1:4178`, chọn dịch vụ, nhập URL Connector và tải
 
 ## Dùng EcoTrack và client độc lập
 
-Tải gói nguồn [Eco-Track v1.2.0](https://github.com/SIU-Sirocco-2025/Eco-Track-Sirocco/releases/tag/v1.2.0) và làm theo `integrations/sirocco/README.md`. EcoTrack dùng MongoDB riêng, Core Gateway và một client Keycloak. Chỉ dùng dữ liệu thử nghiệm khi diễn tập.
+Tải gói nguồn [Eco-Track](https://github.com/SIU-Sirocco-2025/Eco-Track/releases) (từ `v2.0.0`, hoặc nhánh tích hợp tương thích Core v2) và làm theo `integrations/sirocco/README.md`. EcoTrack dùng MongoDB riêng, Core Gateway và một client Keycloak. Chỉ dùng dữ liệu thử nghiệm khi diễn tập.
 
 [Client Python](../examples/independent-client/README.md) chạy một quy trình với credential riêng. [Hợp đồng Connector](CONNECTOR-CONTRACT.md) mô tả scope, biên nhận và cách đối soát.
 
-Video của v0.2.0 trình bày kiến trúc, công cụ web kết nối backend và ca EcoTrack. Xem `KIEM-THU.json` trên release v0.2.0 để đối chiếu hai commit trong lượt quay đó.
+Video lưu trên release `v0.2.0` trình bày kiến trúc, công cụ web kết nối backend và ca EcoTrack ở mốc phát hành đó. Xem `KIEM-THU.json` trên release `v0.2.1` để đối chiếu commit và kết quả kiểm thử của bản hiện hành.
