@@ -17,6 +17,7 @@
 
 <p>
   <a href="#kiến-trúc-hệ-thống">Kiến trúc</a> ·
+  <a href="#cấu-trúc-mã-nguồn">Cấu trúc mã nguồn</a> ·
   <a href="#trình-diễn-trực-quan">Trình diễn GIF &amp; Video</a> ·
   <a href="#chạy-thử">Chạy thử</a> ·
   <a href="#kết-nối-ứng-dụng">Kết nối ứng dụng</a> ·
@@ -72,6 +73,14 @@ flowchart TB
 | **Workflow** | Flowable + Business Key Guard | Triển khai gói BPMN bất biến theo phiên bản, khởi chạy quy trình và theo dõi tác vụ. | [WORKFLOW-VERSIONS.md](docs/WORKFLOW-VERSIONS.md) |
 | **Bản ghi cấu trúc** | PostgreSQL | Đăng ký schema theo namespace, cập nhật kiểm soát phiên bản (`expectedVersion`) và lưu lịch sử. | [STRUCTURED-RECORDS.md](docs/STRUCTURED-RECORDS.md) |
 | **Tệp & Kiểm dịch** | SeaweedFS · ClamAV | Cách ly tệp thô, quét mã độc tự động, promote sang vùng sạch và cấp biên nhận SHA-256. | [KIEN-TRUC.md](docs/KIEN-TRUC.md) |
+
+## Cấu trúc mã nguồn
+
+<div align="center">
+  <img src="docs/media/core-structure-tree.svg" alt="Cấu trúc kho mã nguồn Sirocco Core" width="100%" />
+</div>
+
+Phân tách rõ tầng lõi dịch vụ (`src/`), hạ tầng triển khai (`infra/`), công cụ hướng dẫn tích hợp (`tools/`), ví dụ (`examples/`), BPMN mẫu (`packs/`), script vận hành (`scripts/`), bộ kiểm thử (`test/`) và tài liệu (`docs/`).
 
 ## Trình diễn trực quan
 
