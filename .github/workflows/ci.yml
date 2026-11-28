@@ -28,6 +28,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck && pnpm build
       - run: node --test test/*.test.mjs
+      - name: Kiểm tra liên kết nội bộ trong tài liệu
+        run: node scripts/check-docs-links.mjs
       - name: Kiểm công cụ kết nối
         working-directory: tools/sirocco-integration-guide
         run: npm ci && npm run build && npm test

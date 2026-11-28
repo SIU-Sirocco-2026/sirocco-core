@@ -7,7 +7,28 @@
   },
   "type": "module",
   "description": "Headless Sirocco services and integration interfaces",
+  "author": "SIU Sirocco",
   "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SIU-Sirocco-2026/sirocco-core.git"
+  },
+  "bugs": {
+    "url": "https://github.com/SIU-Sirocco-2026/sirocco-core/issues"
+  },
+  "homepage": "https://github.com/SIU-Sirocco-2026/sirocco-core#readme",
+  "keywords": [
+    "sirocco-core",
+    "dx-os",
+    "headless",
+    "apisix",
+    "keycloak",
+    "flowable",
+    "bpmn",
+    "seaweedfs",
+    "clamav",
+    "olp-2026"
+  ],
   "files": [
     "dist",
     "LICENSE",

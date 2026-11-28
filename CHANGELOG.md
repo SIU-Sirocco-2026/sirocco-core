@@ -9,7 +9,7 @@
 
 ### Changed
 
-- Chốt phiên bản phát hành chính thức `v0.2.1` trên nhánh `main` từ ứng viên `v0.2.1-rc.2`.
+- Chốt phiên bản phát hành chính thức `v0.2.1` trên nhánh `main` từ mốc `v0.2.1-rc.2`.
 - Cập nhật liên kết phát hành trong `README.md` và `docs/BAN-PHAT-HANH.md`, ghi rõ video tham chiếu từ mốc `v0.2.0`.
 
 ## 0.2.1-rc.2

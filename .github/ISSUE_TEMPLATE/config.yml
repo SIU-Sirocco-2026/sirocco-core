@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Báo lỗ hổng bảo mật (riêng tư)
+    url: https://github.com/SIU-Sirocco-2026/sirocco-core/blob/main/SECURITY.md
+    about: Không đăng token, khóa bí mật hoặc chi tiết khai thác lên Issue công khai.
+  - name: Hướng dẫn kết nối ứng dụng mới
+    url: https://github.com/SIU-Sirocco-2026/sirocco-core/blob/main/docs/CONNECT-AN-APPLICATION.md
+    about: Tham khảo quy trình cấp Client ID, scope và kiểm thử Connector v2 trước khi mở issue.

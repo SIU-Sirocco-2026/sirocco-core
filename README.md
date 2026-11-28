@@ -9,20 +9,20 @@
 <p>
   <a href="https://github.com/SIU-Sirocco-2026/sirocco-core/releases/tag/v0.2.1"><img src="https://img.shields.io/badge/Release-v0.2.1-0B556B?style=flat-square" alt="Release v0.2.1" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-1F6FEB?style=flat-square" alt="Apache-2.0" /></a>
-  <img src="https://img.shields.io/badge/Node.js-22.x-3C873A?style=flat-square" alt="Node.js" />
-  <img src="https://img.shields.io/badge/TypeScript-5.x-3178C6?style=flat-square" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Node.js-22.16.0-3C873A?style=flat-square" alt="Node.js 22.16.0" />
+  <img src="https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat-square" alt="TypeScript" />
   <img src="https://img.shields.io/badge/Unit_Tests-56_passed-1F883D?style=flat-square" alt="Unit Tests" />
   <img src="https://img.shields.io/badge/Connector_v2-Scoped-0E7490?style=flat-square" alt="Connector v2" />
 </p>
 
 <p>
   <a href="#kiến-trúc-hệ-thống">Kiến trúc</a> ·
-  <a href="#cấu-trúc-mã-nguồn">Cấu trúc mã nguồn</a> ·
+  <a href="#luồng-connector-v2-và-kiểm-dịch-tệp">Luồng Connector v2</a> ·
   <a href="#trình-diễn-trực-quan">Trình diễn GIF &amp; Video</a> ·
   <a href="#chạy-thử">Chạy thử</a> ·
   <a href="#kết-nối-ứng-dụng">Kết nối ứng dụng</a> ·
-  <a href="#kiểm-thử-và-tài-liệu">Tài liệu</a> ·
-  <a href="https://github.com/SIU-Sirocco-2026/sirocco-core/releases/latest">Bản phát hành mới nhất</a>
+  <a href="#đối-chiếu-olp-pmnm-2026">Đối chiếu OLP 2026</a> ·
+  <a href="#kiểm-thử-và-tài-liệu">Tài liệu</a>
 </p>
 
 </div>
@@ -34,14 +34,14 @@
 ## Điểm nổi bật
 
 - **Tách ranh giới ứng dụng và nền tảng**: Core không chứa giao diện nghiệp vụ hay bảng dữ liệu của từng ứng dụng; ứng dụng có thể cắm hoặc rút khỏi Core qua cấu hình manifest và token.
-- **Cô lập quyền bằng Connector v2 (`CORE_CONNECTOR_MODE=scoped`)**: Mỗi backend được cấp `Client ID` và tập scope riêng (`workflow.*`, `records.*`, `files.*`, `identity.*`), không đọc chéo hồ sơ của ứng dụng khác.
+- **Cô lập quyền bằng Connector v2 (`CORE_CONNECTOR_MODE=scoped`)**: Mỗi backend được cấp `Client ID` và tập scope riêng (`workflow.*`, `records.*`, `objects.*`, `identity.*`), không đọc chéo hồ sơ của ứng dụng khác.
 - **Lưu tệp hai vùng và biên nhận sạch**: Tệp tải lên đi qua vùng cách ly trên SeaweedFS để ClamAV quét mã độc trước khi chuyển sang vùng sạch và cấp `VerifiedScanReceipt` gồm 5 trường (`objectKey`, `checksum`, `size`, `scanVersion`, `scannedAt`).
-- **Đối soát bền vững khi gián đoạn**: Lệnh gọi từ ứng dụng hỗ trợ tham chiếu idempotent và journal ở Core, giúp ứng dụng đồng bộ lại đúng trạng thái sau khi mất phản hồi hoặc khởi động lại dịch vụ.
+- **Đối soát bền vững khi gián đoạn**: Lệnh gọi từ ứng dụng hỗ trợ `operationId` idempotent và journal ở Core, giúp ứng dụng đồng bộ lại đúng trạng thái sau khi mất phản hồi hoặc khởi động lại dịch vụ.
 
 ## Kiến trúc hệ thống
 
 <div align="center">
-  <img src="docs/media/core-architecture-v2.png" alt="Kiến trúc Sirocco Core v0.2.1 và đường ống kiểm dịch tệp" width="100%" />
+  <img src="docs/media/core-architecture.svg" alt="Kiến trúc khối chức năng Sirocco Core v0.2.1 và hạ tầng Docker Compose" width="100%" />
 </div>
 
 <details>
@@ -74,13 +74,11 @@ flowchart TB
 | **Bản ghi cấu trúc** | PostgreSQL | Đăng ký schema theo namespace, cập nhật kiểm soát phiên bản (`expectedVersion`) và lưu lịch sử. | [STRUCTURED-RECORDS.md](docs/STRUCTURED-RECORDS.md) |
 | **Tệp & Kiểm dịch** | SeaweedFS · ClamAV | Cách ly tệp thô, quét mã độc tự động, promote sang vùng sạch và cấp biên nhận SHA-256. | [KIEN-TRUC.md](docs/KIEN-TRUC.md) |
 
-## Cấu trúc mã nguồn
+## Luồng Connector v2 và Kiểm dịch tệp
 
 <div align="center">
-  <img src="docs/media/core-structure-tree.svg" alt="Cấu trúc kho mã nguồn Sirocco Core" width="100%" />
+  <img src="docs/media/core-connector-flow.svg" alt="Sơ đồ tuần tự Connector v2, kiểm dịch tệp và đối soát idempotent" width="100%" />
 </div>
-
-Phân tách rõ tầng lõi dịch vụ (`src/`), hạ tầng triển khai (`infra/`), công cụ hướng dẫn tích hợp (`tools/`), ví dụ (`examples/`), BPMN mẫu (`packs/`), script vận hành (`scripts/`), bộ kiểm thử (`test/`) và tài liệu (`docs/`).
 
 ## Trình diễn trực quan
 
@@ -135,13 +133,22 @@ Với tích hợp mới, khởi chạy Core ở chế độ `CORE_CONNECTOR_MODE
 
 Tham khảo: [Hướng dẫn Connector v2](docs/CONNECT-AN-APPLICATION.md) · [Ví dụ client HTTP độc lập](examples/independent-client/README.md) · [OpenAPI 3.1](docs/openapi.yaml).
 
+## Đối chiếu OLP PMNM 2026
+
+| Trụ cột yêu cầu | Cơ chế trong Sirocco Core | Bằng chứng kiểm chứng |
+| --- | --- | --- |
+| **Tầng Headless độc lập** | Core không chứa UI/CSDL nghiệp vụ; mọi ứng dụng tách repo và CSDL riêng | [KIEN-TRUC.md](docs/KIEN-TRUC.md) · [SchoolOps](https://github.com/SIU-Sirocco-2026/sirocco-schoolops) · [Eco-Track](https://github.com/SIU-Sirocco-2025/Eco-Track) |
+| **Cắm/rút ứng dụng an toàn** | Connector v2 (`scoped`), `Client ID`, giảm quyền sau cài đặt, đọc chéo trả `404` | [CONNECTOR-CONTRACT.md](docs/CONNECTOR-CONTRACT.md) · [tools/sirocco-integration-guide](tools/sirocco-integration-guide/README.md) |
+| **Kiểm dịch & Toàn vẹn tệp** | SeaweedFS Cách ly → ClamAV → `promoteWithReceipt()` cấp biên nhận 5 trường | [CONNECTOR-CONTRACT.md](docs/CONNECTOR-CONTRACT.md) · `pnpm demo:verify` |
+| **Đối soát & Tái lập gói nộp** | `operationId` journal, `SOURCE-REVISION`, `SHA256SUMS`, SBOM CycloneDX, CI xanh | [OLP-2026.md](docs/OLP-2026.md) · [PROVENANCE.md](docs/PROVENANCE.md) |
+
 ## Kiểm thử và tài liệu
 
-Tại bản phát hành chính thức [v0.2.1](https://github.com/SIU-Sirocco-2026/sirocco-core/releases/tag/v0.2.1) (commit `1f39f74`, CI run `46090164274`): **56 bài kiểm thử đơn vị Core đạt** (`0` lỗi, `3` bỏ qua theo cấu hình tích hợp), **4/4 bài test công cụ kết nối đạt**, và bước kiểm headless Docker qua Gateway vượt qua toàn bộ.
+Tại bản phát hành chính thức [v0.2.1](https://github.com/SIU-Sirocco-2026/sirocco-core/releases/tag/v0.2.1) (commit `1f39f74`, CI run `46090164274`): **56 bài kiểm thử đơn vị Core đạt** (`0` lỗi, `3` bỏ qua theo cấu hình tích hợp), **4/4 bài test công cụ kết nối đạt**, và bước kiểm headless Docker qua Gateway vượt qua toàn bộ. Quy trình CI hiện tại còn kiểm tra tự động liên kết nội bộ trong tài liệu qua [`scripts/check-docs-links.mjs`](scripts/check-docs-links.mjs).
 
 | Nhóm | Tài liệu |
 | --- | --- |
 | **Tích hợp & Hợp đồng** | [CONNECT-AN-APPLICATION.md](docs/CONNECT-AN-APPLICATION.md) · [CONNECTOR-CONTRACT.md](docs/CONNECTOR-CONTRACT.md) · [CONNECTOR-MIGRATION.md](docs/CONNECTOR-MIGRATION.md) · [openapi.yaml](docs/openapi.yaml) |
-| **Vận hành & Phát hành** | [BAN-PHAT-HANH.md](docs/BAN-PHAT-HANH.md) · [INSTALL-CHECKS.md](docs/INSTALL-CHECKS.md) · [BACKUP-FILE.md](docs/BACKUP-FILE.md) · [CHANGELOG.md](CHANGELOG.md) |
+| **Vận hành & Phát hành** | [OLP-2026.md](docs/OLP-2026.md) · [BAN-PHAT-HANH.md](docs/BAN-PHAT-HANH.md) · [INSTALL-CHECKS.md](docs/INSTALL-CHECKS.md) · [BACKUP-FILE.md](docs/BACKUP-FILE.md) · [CHANGELOG.md](CHANGELOG.md) · [ROADMAP.md](ROADMAP.md) |
 | **Cộng đồng & Bảo mật** | [CONTRIBUTING.md](CONTRIBUTING.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [SECURITY.md](SECURITY.md) · [Báo lỗi (Issues)](https://github.com/SIU-Sirocco-2026/sirocco-core/issues) |
-| **Giấy phép & Nguồn gốc** | [LICENSE (Apache-2.0)](LICENSE) · [NOTICE](NOTICE) · [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) · [PROVENANCE.md](docs/PROVENANCE.md) |
+| **Giấy phép & Trích dẫn** | [LICENSE (Apache-2.0)](LICENSE) · [NOTICE](NOTICE) · [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) · [PROVENANCE.md](docs/PROVENANCE.md) · [CITATION.cff](CITATION.cff) |
