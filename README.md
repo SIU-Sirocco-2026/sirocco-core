@@ -1,16 +1,101 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 
-<img align="right" src="docs/media/team-sirocco-logo.png" width="72" height="72" alt="Logo đội Sirocco">
+<div align="center">
 
-# Sirocco Core
+<img src="docs/media/sirocco-core-v0.2.1-banner.png" alt="Sirocco Core v0.2.1 Banner" width="100%" />
 
-Sirocco Core là nền tảng headless cho ứng dụng cần đăng nhập, chạy quy trình, ghi dữ liệu và lưu tệp qua HTTP. Mỗi ứng dụng giữ giao diện và nghiệp vụ riêng. Backend gọi các dịch vụ dùng chung qua Gateway.
+<h3>Nền tảng headless cho ứng dụng nguồn mở cần định danh, quy trình BPMN, bản ghi cấu trúc và lưu trữ tệp kiểm dịch qua HTTP.</h3>
 
-[Chạy thử](#chạy-thử) · [Kết nối ứng dụng](#kết-nối-ứng-dụng) · [Video demo (bản v0.2.0)](https://github.com/SIU-Sirocco-2026/sirocco-core/releases/download/v0.2.0/Sirocco-Core-EcoTrack-Ban-Nop.mp4) · [Bản phát hành mới nhất](https://github.com/SIU-Sirocco-2026/sirocco-core/releases/latest)
+<p>
+  <a href="https://github.com/SIU-Sirocco-2026/sirocco-core/releases/tag/v0.2.1"><img src="https://img.shields.io/badge/Release-v0.2.1-0B556B?style=flat-square" alt="Release v0.2.1" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-1F6FEB?style=flat-square" alt="Apache-2.0" /></a>
+  <img src="https://img.shields.io/badge/Node.js-22.x-3C873A?style=flat-square" alt="Node.js" />
+  <img src="https://img.shields.io/badge/TypeScript-5.x-3178C6?style=flat-square" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Unit_Tests-56_passed-1F883D?style=flat-square" alt="Unit Tests" />
+  <img src="https://img.shields.io/badge/Connector_v2-Scoped-0E7490?style=flat-square" alt="Connector v2" />
+</p>
+
+<p>
+  <a href="#kiến-trúc-hệ-thống">Kiến trúc</a> ·
+  <a href="#trình-diễn-trực-quan">Trình diễn GIF &amp; Video</a> ·
+  <a href="#chạy-thử">Chạy thử</a> ·
+  <a href="#kết-nối-ứng-dụng">Kết nối ứng dụng</a> ·
+  <a href="#kiểm-thử-và-tài-liệu">Tài liệu</a> ·
+  <a href="https://github.com/SIU-Sirocco-2026/sirocco-core/releases/latest">Bản phát hành mới nhất</a>
+</p>
+
+</div>
+
+---
+
+**Sirocco Core** đóng vai trò tầng hạ tầng dùng chung (headless foundation) cho nhiều ứng dụng nghiệp vụ độc lập như [Sirocco SchoolOps](https://github.com/SIU-Sirocco-2026/sirocco-schoolops) và [Eco-Track](https://github.com/SIU-Sirocco-2025/Eco-Track). Mỗi ứng dụng giữ toàn bộ giao diện, cơ sở dữ liệu và luật nghiệp vụ riêng, đồng thời gọi dịch vụ dùng chung của Core qua APISIX Gateway.
+
+## Điểm nổi bật
+
+- **Tách ranh giới ứng dụng và nền tảng**: Core không chứa giao diện nghiệp vụ hay bảng dữ liệu của từng ứng dụng; ứng dụng có thể cắm hoặc rút khỏi Core qua cấu hình manifest và token.
+- **Cô lập quyền bằng Connector v2 (`CORE_CONNECTOR_MODE=scoped`)**: Mỗi backend được cấp `Client ID` và tập scope riêng (`workflow.*`, `records.*`, `files.*`, `identity.*`), không đọc chéo hồ sơ của ứng dụng khác.
+- **Lưu tệp hai vùng và biên nhận sạch**: Tệp tải lên đi qua vùng cách ly trên SeaweedFS để ClamAV quét mã độc trước khi chuyển sang vùng sạch và cấp `VerifiedScanReceipt` gồm 5 trường (`objectKey`, `checksum`, `size`, `scanVersion`, `scannedAt`).
+- **Đối soát bền vững khi gián đoạn**: Lệnh gọi từ ứng dụng hỗ trợ tham chiếu idempotent và journal ở Core, giúp ứng dụng đồng bộ lại đúng trạng thái sau khi mất phản hồi hoặc khởi động lại dịch vụ.
+
+## Kiến trúc hệ thống
+
+<div align="center">
+  <img src="docs/media/core-architecture-v2.png" alt="Kiến trúc Sirocco Core v0.2.1 và đường ống kiểm dịch tệp" width="100%" />
+</div>
+
+<details>
+<summary>Xem mã nguồn sơ đồ Mermaid (có thể chỉnh sửa trực tiếp)</summary>
+
+```mermaid
+flowchart TB
+    accTitle: Ranh giới của Sirocco Core
+    accDescr: Người dùng đăng nhập qua Keycloak. Backend gọi Core qua APISIX. Core cung cấp workflow, bản ghi và tệp có kiểm dịch.
+    user["Người dùng"] -->|"Đăng nhập OIDC"| identity["Keycloak · OIDC"]
+    user -->|"Thao tác"| application["Ứng dụng độc lập"]
+    application -->|"Backend gọi HTTP"| gateway["APISIX Gateway · Connector v2"]
+    gateway --> api["Sirocco Core API & Worker"]
+    api --> workflow["Workflow · Flowable BPMN"]
+    api --> records["Bản ghi · PostgreSQL"]
+    api --> files["Tệp · SeaweedFS & ClamAV"]
+    classDef platform fill:#07304a,stroke:#16869a,color:#ffffff
+    class api platform
+```
+
+</details>
+
+### Các dịch vụ dùng chung
+
+| Dịch vụ | Thành phần nền | Vai trò cho ứng dụng tích hợp | Tài liệu |
+| --- | --- | --- | --- |
+| **Identity** | Keycloak (OIDC PKCE) | Đăng nhập một lần (SSO), quản lý tài khoản và vai trò theo phạm vi ứng dụng. | [IDENTITY-ONBOARDING.md](docs/IDENTITY-ONBOARDING.md) |
+| **Gateway & Connector** | Apache APISIX · Express | Một điểm vào HTTP duy nhất, kiểm soát hạn mức và cô lập quyền theo từng client. | [CONNECTOR-CONTRACT.md](docs/CONNECTOR-CONTRACT.md) |
+| **Workflow** | Flowable + Business Key Guard | Triển khai gói BPMN bất biến theo phiên bản, khởi chạy quy trình và theo dõi tác vụ. | [WORKFLOW-VERSIONS.md](docs/WORKFLOW-VERSIONS.md) |
+| **Bản ghi cấu trúc** | PostgreSQL | Đăng ký schema theo namespace, cập nhật kiểm soát phiên bản (`expectedVersion`) và lưu lịch sử. | [STRUCTURED-RECORDS.md](docs/STRUCTURED-RECORDS.md) |
+| **Tệp & Kiểm dịch** | SeaweedFS · ClamAV | Cách ly tệp thô, quét mã độc tự động, promote sang vùng sạch và cấp biên nhận SHA-256. | [KIEN-TRUC.md](docs/KIEN-TRUC.md) |
+
+## Trình diễn trực quan
+
+<table>
+  <tr>
+    <td width="58%" valign="top">
+      <p><strong>1. Công cụ kết nối ứng dụng mới (3 bước)</strong></p>
+      <img src="docs/media/core-onboarding-demo.gif" alt="Quy trình kết nối ứng dụng mới với Sirocco Core" width="100%" />
+      <p>Chọn dịch vụ Core, tải gói cấu hình <code>.zip</code>, chạy bộ kiểm độc lập và xác nhận journal <code>applied</code>.</p>
+    </td>
+    <td width="42%" valign="top">
+      <p><strong>2. Ca đối soát phục hồi cùng Eco-Track</strong></p>
+      <img src="docs/media/ecotrack-doi-soat.gif" alt="Minh họa đối soát kết luận giữa EcoTrack và Sirocco Core" width="100%" />
+      <p>Eco-Track mở phiếu xác minh PM2.5 qua Core; khi phản hồi gián đoạn, hệ thống khởi động lại và đối soát đúng kết luận từ journal Core.</p>
+      <p>
+        <a href="https://github.com/SIU-Sirocco-2026/sirocco-core/releases/download/v0.2.0/Sirocco-Core-EcoTrack-Ban-Nop.mp4">Xem video demo đầy đủ (v0.2.0 · 6m34s)</a>
+      </p>
+    </td>
+  </tr>
+</table>
 
 ## Chạy thử
 
-Cần Git, Docker Compose và Node.js theo [`.nvmrc`](.nvmrc). Phiên bản pnpm được ghim trong [`package.json`](package.json). Chạy từ thư mục mã nguồn Core.
+Yêu cầu **Git**, **Docker Compose** (Linux containers) và **Node.js** theo [`.nvmrc`](.nvmrc) (phiên bản `pnpm` được ghim trong [`package.json`](package.json)). Chạy từ thư mục mã nguồn Core:
 
 ```sh
 corepack enable
@@ -20,58 +105,34 @@ pnpm demo:up
 pnpm demo:verify
 ```
 
-`pnpm demo:verify` chạy client độc lập qua Gateway để kiểm tra đăng nhập, workflow và tệp. Gateway mặc định ở `http://localhost:8088`. Dùng `GET /api/health/ready` để kiểm tra Core đã sẵn sàng.
+`pnpm demo:verify` chạy client độc lập qua Gateway để kiểm tra đăng nhập OIDC, khởi chạy/hoàn tất workflow và tải tệp qua vùng kiểm dịch.
 
-[Kiểm cổng, Docker và dữ liệu local](docs/INSTALL-CHECKS.md) · [Dựng từ bản phát hành](docs/BAN-PHAT-HANH.md)
+| Thông số mặc định | Giá trị | Ghi chú |
+| --- | --- | --- |
+| Gateway URL | `http://localhost:8088` | Có thể đổi bằng `SIROCCO_WEB_PORT` |
+| Auth URL (Keycloak) | Theo cấu hình `.env` | Có thể đổi bằng `SIROCCO_AUTH_PORT` |
+| Health check | `GET /api/health/ready` | Xác nhận Core API và các dịch vụ nền sẵn sàng |
+| Cô lập môi trường thử | `COMPOSE_PROJECT_NAME`, `SIROCCO_CORE_NETWORK` | Đặt tên riêng trước `pnpm demo:init` khi chạy nhiều stack |
 
-## Core cung cấp gì
-
-```mermaid
-flowchart TB
-    accTitle: Ranh giới của Sirocco Core
-    accDescr: Người dùng đăng nhập qua Keycloak. Backend gọi Core qua APISIX. Core cung cấp workflow, bản ghi và tệp có kiểm dịch.
-    user["Người dùng"] -->|"Đăng nhập"| identity["Keycloak · OIDC"]
-    user -->|"Thao tác"| application["Ứng dụng"]
-    application -->|"Backend gọi HTTP"| gateway["APISIX Gateway"]
-    gateway --> api["Sirocco Core API"]
-    api --> workflow["Workflow · Flowable"]
-    api --> records["Bản ghi · PostgreSQL"]
-    api --> files["Tệp · SeaweedFS và ClamAV"]
-    classDef platform fill:#07304a,stroke:#16869a,color:#ffffff
-    class api platform
-```
-
-| Dịch vụ | Ứng dụng dùng để |
-| --- | --- |
-| [Identity](docs/IDENTITY-ONBOARDING.md) | Đăng nhập qua OIDC và dùng danh tính đã xác thực khi gọi API. |
-| [Gateway và Connector v2](docs/CONNECTOR-CONTRACT.md) | Kết nối backend qua một điểm vào và cấp quyền theo dịch vụ cho từng client. |
-| [Workflow](docs/WORKFLOW-VERSIONS.md) | Triển khai BPMN, khởi chạy quy trình và theo dõi tác vụ. |
-| [Bản ghi](docs/STRUCTURED-RECORDS.md) | Lưu và truy vấn bản ghi thuộc namespace được cấp quyền. |
-| [Tệp](docs/CONNECTOR-CONTRACT.md) | Gửi tệp vào vùng cách ly, kiểm tra trạng thái quét và đọc tệp đã được xác minh khi có quyền. |
-
-[Luồng API, workflow và kiểm dịch tệp](docs/KIEN-TRUC.md)
+Xem thêm: [Kiểm điều kiện cài đặt & Docker](docs/INSTALL-CHECKS.md) · [Dựng từ gói phát hành chính thức](docs/BAN-PHAT-HANH.md).
 
 ## Kết nối ứng dụng
 
-Với tích hợp mới, chạy Core ở chế độ `CORE_CONNECTOR_MODE=scoped` để dùng Connector v2.
+Với tích hợp mới, khởi chạy Core ở chế độ `CORE_CONNECTOR_MODE=scoped` để bật Connector v2:
 
-1. Mở [công cụ kết nối](tools/sirocco-integration-guide/README.md), điền URL Core, chọn dịch vụ và tải ZIP cho backend.
-2. Người vận hành cấp quyền trên Core và chuyển credential qua kênh riêng.
-3. Lập trình viên giải nén ZIP ở nơi backend chạy, cài credential qua môi trường và chạy lệnh kiểm. Mở `receipt.json` để xem kết quả từng dịch vụ.
+1. Mở [công cụ kết nối](tools/sirocco-integration-guide/README.md), điền URL Core qua Gateway, chọn dịch vụ cần dùng và tải gói ZIP cho backend.
+2. Người vận hành Core cấp quyền cho đúng `Client ID` và bàn giao credential qua kênh riêng.
+3. Lập trình viên giải nén gói tại máy chạy backend, nạp credential qua biến môi trường và chạy kiểm tra để sinh `receipt.json` xác nhận từng dịch vụ.
 
-Biên nhận xác nhận khả năng truy cập và độ sẵn sàng của dịch vụ đã chọn. Kiểm tác vụ nghiệp vụ riêng bằng workflow mẫu trong sandbox.
+Tham khảo: [Hướng dẫn Connector v2](docs/CONNECT-AN-APPLICATION.md) · [Ví dụ client HTTP độc lập](examples/independent-client/README.md) · [OpenAPI 3.1](docs/openapi.yaml).
 
-[Hướng dẫn Connector v2](docs/CONNECT-AN-APPLICATION.md) · [Ví dụ HTTP độc lập](examples/independent-client/README.md)
+## Kiểm thử và tài liệu
 
-## Demo EcoTrack
+Tại bản phát hành chính thức [v0.2.1](https://github.com/SIU-Sirocco-2026/sirocco-core/releases/tag/v0.2.1) (commit `1f39f74`, CI run `46090164274`): **56 bài kiểm thử đơn vị Core đạt** (`0` lỗi, `3` bỏ qua theo cấu hình tích hợp), **4/4 bài test công cụ kết nối đạt**, và bước kiểm headless Docker qua Gateway vượt qua toàn bộ.
 
-EcoTrack dùng dữ liệu PM2.5 giả lập để mở một phiếu xác minh. Core ghi kết luận, nhưng phản hồi về EcoTrack bị gián đoạn. Sau khi khởi động lại, EcoTrack đối soát với Core và gắn kết luận vào đúng phiếu.
-
-[Ảnh động mô tả ca đối soát](docs/media/ecotrack-doi-soat.gif) · [Video demo (bản v0.2.0)](https://github.com/SIU-Sirocco-2026/sirocco-core/releases/download/v0.2.0/Sirocco-Core-EcoTrack-Ban-Nop.mp4) · [Bản phát hành và kết quả kiểm thử (v0.2.1)](https://github.com/SIU-Sirocco-2026/sirocco-core/releases/tag/v0.2.1)
-
-## Tài liệu và đóng góp
-
-- **Tích hợp** · [OpenAPI](docs/openapi.yaml) · [Di trú Connector v1 → v2](docs/CONNECTOR-MIGRATION.md)
-- **Vận hành** · [Sao lưu và phục hồi tệp](docs/BACKUP-FILE.md) · [Đóng gói Core và SDK](docs/BAN-PHAT-HANH.md#đóng-gói-core-và-sdk)
-- **Dự án** · [Gửi góp ý](https://github.com/SIU-Sirocco-2026/sirocco-core/issues) · [Đóng góp](CONTRIBUTING.md) · [Quy tắc ứng xử](CODE_OF_CONDUCT.md) · [Báo vấn đề bảo mật](SECURITY.md)
-- **Phát hành** · [Changelog](CHANGELOG.md) · [Apache-2.0](LICENSE) · [NOTICE](NOTICE) · [Giấy phép phụ thuộc](THIRD_PARTY_NOTICES.md) · [Nguồn gốc mã](docs/PROVENANCE.md)
+| Nhóm | Tài liệu |
+| --- | --- |
+| **Tích hợp & Hợp đồng** | [CONNECT-AN-APPLICATION.md](docs/CONNECT-AN-APPLICATION.md) · [CONNECTOR-CONTRACT.md](docs/CONNECTOR-CONTRACT.md) · [CONNECTOR-MIGRATION.md](docs/CONNECTOR-MIGRATION.md) · [openapi.yaml](docs/openapi.yaml) |
+| **Vận hành & Phát hành** | [BAN-PHAT-HANH.md](docs/BAN-PHAT-HANH.md) · [INSTALL-CHECKS.md](docs/INSTALL-CHECKS.md) · [BACKUP-FILE.md](docs/BACKUP-FILE.md) · [CHANGELOG.md](CHANGELOG.md) |
+| **Cộng đồng & Bảo mật** | [CONTRIBUTING.md](CONTRIBUTING.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [SECURITY.md](SECURITY.md) · [Báo lỗi (Issues)](https://github.com/SIU-Sirocco-2026/sirocco-core/issues) |
+| **Giấy phép & Nguồn gốc** | [LICENSE (Apache-2.0)](LICENSE) · [NOTICE](NOTICE) · [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) · [PROVENANCE.md](docs/PROVENANCE.md) |
