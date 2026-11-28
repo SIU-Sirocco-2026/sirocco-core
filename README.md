@@ -11,7 +11,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-1F6FEB?style=flat-square" alt="Apache-2.0" /></a>
   <img src="https://img.shields.io/badge/Node.js-22.16.0-3C873A?style=flat-square" alt="Node.js 22.16.0" />
   <img src="https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat-square" alt="TypeScript" />
-  <img src="https://img.shields.io/badge/Unit_Tests-56_passed-1F883D?style=flat-square" alt="Unit Tests" />
+  <img src="https://img.shields.io/badge/Unit_Tests-58_passed-1F883D?style=flat-square" alt="Unit Tests" />
   <img src="https://img.shields.io/badge/Connector_v2-Scoped-0E7490?style=flat-square" alt="Connector v2" />
 </p>
 
@@ -21,7 +21,7 @@
   <a href="#trình-diễn-trực-quan">Trình diễn GIF &amp; Video</a> ·
   <a href="#chạy-thử">Chạy thử</a> ·
   <a href="#kết-nối-ứng-dụng">Kết nối ứng dụng</a> ·
-  <a href="#đối-chiếu-olp-pmnm-2026">Đối chiếu OLP 2026</a> ·
+  <a href="#bảo-đảm-kiến-trúc-và-kiểm-chứng">Kiểm chứng kiến trúc</a> ·
   <a href="#kiểm-thử-và-tài-liệu">Tài liệu</a>
 </p>
 
@@ -133,18 +133,18 @@ Với tích hợp mới, khởi chạy Core ở chế độ `CORE_CONNECTOR_MODE
 
 Tham khảo: [Hướng dẫn Connector v2](docs/CONNECT-AN-APPLICATION.md) · [Ví dụ client HTTP độc lập](examples/independent-client/README.md) · [OpenAPI 3.1](docs/openapi.yaml).
 
-## Đối chiếu OLP PMNM 2026
+## Bảo đảm kiến trúc và Kiểm chứng
 
-| Trụ cột yêu cầu | Cơ chế trong Sirocco Core | Bằng chứng kiểm chứng |
+| Nguyên lý kiến trúc | Cơ chế trong Sirocco Core | Bằng chứng kiểm chứng |
 | --- | --- | --- |
 | **Tầng Headless độc lập** | Core không chứa UI/CSDL nghiệp vụ; mọi ứng dụng tách repo và CSDL riêng | [KIEN-TRUC.md](docs/KIEN-TRUC.md) · [SchoolOps](https://github.com/SIU-Sirocco-2026/sirocco-schoolops) · [Eco-Track](https://github.com/SIU-Sirocco-2025/Eco-Track) |
 | **Cắm/rút ứng dụng an toàn** | Connector v2 (`scoped`), `Client ID`, giảm quyền sau cài đặt, đọc chéo trả `404` | [CONNECTOR-CONTRACT.md](docs/CONNECTOR-CONTRACT.md) · [tools/sirocco-integration-guide](tools/sirocco-integration-guide/README.md) |
 | **Kiểm dịch & Toàn vẹn tệp** | SeaweedFS Cách ly → ClamAV → `promoteWithReceipt()` cấp biên nhận 5 trường | [CONNECTOR-CONTRACT.md](docs/CONNECTOR-CONTRACT.md) · `pnpm demo:verify` |
-| **Đối soát & Tái lập gói nộp** | `operationId` journal, `SOURCE-REVISION`, `SHA256SUMS`, SBOM CycloneDX, CI xanh | [OLP-2026.md](docs/OLP-2026.md) · [PROVENANCE.md](docs/PROVENANCE.md) |
+| **Đối soát & Tái lập phát hành** | `operationId` journal, `SOURCE-REVISION`, `SHA256SUMS`, SBOM CycloneDX, CI xanh | [BAN-PHAT-HANH.md](docs/BAN-PHAT-HANH.md) · [PROVENANCE.md](docs/PROVENANCE.md) |
 
 ## Kiểm thử và tài liệu
 
-Tại bản phát hành chính thức [v0.2.1](https://github.com/SIU-Sirocco-2026/sirocco-core/releases/tag/v0.2.1) (commit `1f39f74`, CI run `46090164274`): **56 bài kiểm thử đơn vị Core đạt** (`0` lỗi, `3` bỏ qua theo cấu hình tích hợp), **4/4 bài test công cụ kết nối đạt**, và bước kiểm headless Docker qua Gateway vượt qua toàn bộ. Quy trình CI hiện tại còn kiểm tra tự động liên kết nội bộ trong tài liệu qua [`scripts/check-docs-links.mjs`](scripts/check-docs-links.mjs).
+Tại bản phát hành [v0.2.1](https://github.com/SIU-Sirocco-2026/sirocco-core/releases/tag/v0.2.1) (commit `1f39f74`, CI run `46090164274`) đạt **56 bài kiểm thử đơn vị Core** (`0` lỗi, `3` bỏ qua theo cấu hình tích hợp), **4/4 bài test công cụ kết nối** và kiểm headless Docker qua Gateway. Trên nhánh `main` hiện hành (CI run `46107797715`), bộ kiểm thử đạt **58/61 bài đơn vị** (`0` lỗi, `3` bỏ qua) kèm kiểm tra liên kết tài liệu tự động qua [`scripts/check-docs-links.mjs`](scripts/check-docs-links.mjs).
 
 | Nhóm | Tài liệu |
 | --- | --- |

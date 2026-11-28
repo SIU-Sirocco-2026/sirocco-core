@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # Dựng Sirocco Core từ bản phát hành
 
-Chọn đúng phiên bản trong [GitHub Releases](https://github.com/SIU-Sirocco-2026/sirocco-core/releases). Với bộ nộp PoF, dùng gói nguồn Core và SchoolOps trong cùng bộ bàn giao. Manifest ghi SHA nguồn và phiên bản của hai thành phần. Đối chiếu SHA-256 trong `SHA256SUMS` trước khi giải nén.
+Chọn đúng phiên bản trong [GitHub Releases](https://github.com/SIU-Sirocco-2026/sirocco-core/releases). Với cặp triển khai hai kho, dùng gói nguồn Core và SchoolOps trong cùng bộ bàn giao. Manifest ghi SHA nguồn và phiên bản của hai thành phần. Đối chiếu SHA-256 trong `SHA256SUMS` trước khi giải nén.
 
 ## Dựng Core
 
