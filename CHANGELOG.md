@@ -1,12 +1,12 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # Lịch sử thay đổi Sirocco Core
 
-## [Unreleased]
+## [v0.2.2](https://github.com/SIU-Sirocco-2026/sirocco-core/releases/tag/v0.2.2) - 2026-12-01
 
 ### Added
 
-- Bổ sung `README.en.md` song ngữ Anh–Việt để thuận tiện cho cộng đồng nguồn mở quốc tế.
-- Bổ sung bảng địa chỉ bản thử trực tuyến (`schoolops.salgo.io.vn`, `ecotrack.salgo.io.vn`, `auth.salgo.io.vn`) và ma trận đối chiếu đầy đủ Đề thi & Thể lệ OLP PMNM 2026 trong `docs/OLP-2026.md`.
+- Bổ sung `README.en.md` song ngữ Anh–Việt, `CITATION.cff`, `ROADMAP.md`, `.editorconfig` và kiểm tra liên kết tự động `scripts/check-docs-links.mjs` trên CI.
+- Bổ sung bảng địa chỉ bản chạy thử trực tuyến (`schoolops.salgo.io.vn`, `ecotrack.salgo.io.vn`, `auth.salgo.io.vn`), sơ đồ kiến trúc SVG và ma trận đối chiếu đầy đủ Đề thi & Thể lệ OLP PMNM 2026 trong `docs/OLP-2026.md`.
 
 ### Changed
 

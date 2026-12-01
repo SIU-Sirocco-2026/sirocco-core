@@ -7,8 +7,8 @@ authors:
     affiliation: "Saigon International University (SIU)"
 repository-code: "https://github.com/SIU-Sirocco-2026/sirocco-core"
 license: Apache-2.0
-version: "0.2.1"
-date-released: "2026-11-28"
+version: "0.2.2"
+date-released: "2026-12-01"
 keywords:
   - headless-platform
   - dx-os
