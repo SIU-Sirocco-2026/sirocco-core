@@ -2,7 +2,7 @@
 
 <div align="center">
 
-<img src="docs/media/sirocco-core-v0.2.1-banner.png" alt="Sirocco Core v0.2.1 Banner" width="100%" />
+<img src="docs/media/sirocco-core-v0.2.2-banner.png" alt="Sirocco Core v0.2.2 Banner" width="100%" />
 
 <h3>Headless DX-OS Open-Core foundation providing OIDC SSO, scoped API Gateway, Flowable BPMN workflows, versioned structured records, and ClamAV-quarantined file storage over HTTP.</h3>
 
@@ -38,7 +38,7 @@
 ## Architecture
 
 <div align="center">
-  <img src="docs/media/core-architecture.svg" alt="Sirocco Core v0.2.1 architecture and Docker Compose services" width="100%" />
+  <img src="docs/media/core-architecture.svg" alt="Sirocco Core v0.2.2 architecture and Docker Compose services" width="100%" />
 </div>
 
 | Shared Service | Open-Source Engine | Role | Documentation |
@@ -48,6 +48,36 @@
 | **Workflow** | Flowable BPMN + Business Key Guard | Immutable versioned BPMN packages, task execution and tracking | [WORKFLOW-VERSIONS.md](docs/WORKFLOW-VERSIONS.md) |
 | **Structured Records** | PostgreSQL | Per-namespace schema registry, optimistic concurrency (`expectedVersion`), history | [STRUCTURED-RECORDS.md](docs/STRUCTURED-RECORDS.md) |
 | **Files & Quarantine** | SeaweedFS · ClamAV | Raw upload isolation, malware scan, clean promotion with SHA-256 receipt | [KIEN-TRUC.md](docs/KIEN-TRUC.md) |
+
+## Connector v2 Flow & Visual Walkthrough
+
+<div align="center">
+  <img src="docs/media/core-connector-flow.svg" alt="Connector v2 sequence flow, ClamAV quarantine, and idempotent reconciliation" width="100%" />
+</div>
+
+<table>
+  <tr>
+    <td width="58%" valign="top">
+      <p><strong>1. 3-Step Backend Onboarding Guide</strong></p>
+      <img src="docs/media/core-onboarding-demo.gif" alt="3-step backend onboarding flow on Sirocco Core" width="100%" />
+      <p>Select Core services, download the <code>.zip</code> starter bundle, run the read-only probe, and verify <code>applied</code> journal state.</p>
+    </td>
+    <td width="42%" valign="top">
+      <p><strong>2. Journal Reconciliation with Eco-Track</strong></p>
+      <img src="docs/media/ecotrack-doi-soat.gif" alt="Eco-Track fault recovery reconciliation via Sirocco Core journal" width="100%" />
+      <p>Eco-Track submits a PM2.5 verification case to Core; after a dropped response and restart, the outbox recovers the exact committed decision.</p>
+    </td>
+  </tr>
+</table>
+
+<details>
+<summary>View Sirocco Core v0.2.2 onboarding tool &amp; layered architecture showcase</summary>
+
+<div align="center">
+  <img src="docs/media/sirocco-core-v0.2.2-showcase.png" alt="Sirocco Core v0.2.2 onboarding tool and layered architecture showcase" width="100%" />
+</div>
+
+</details>
 
 ## Live Ecosystem Demo
 

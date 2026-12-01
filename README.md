@@ -2,7 +2,7 @@
 
 <div align="center">
 
-<img src="docs/media/sirocco-core-v0.2.1-banner.png" alt="Sirocco Core v0.2.1 Banner" width="100%" />
+<img src="docs/media/sirocco-core-v0.2.2-banner.png" alt="Sirocco Core v0.2.2 Banner" width="100%" />
 
 <h3>Nền tảng headless cho ứng dụng nguồn mở cần định danh, quy trình BPMN, bản ghi cấu trúc và lưu trữ tệp kiểm dịch qua HTTP.</h3>
 
@@ -48,7 +48,7 @@
 ## Kiến trúc hệ thống
 
 <div align="center">
-  <img src="docs/media/core-architecture.svg" alt="Kiến trúc khối chức năng Sirocco Core v0.2.1 và hạ tầng Docker Compose" width="100%" />
+  <img src="docs/media/core-architecture.svg" alt="Kiến trúc khối chức năng Sirocco Core v0.2.2 và hạ tầng Docker Compose" width="100%" />
 </div>
 
 <details>
@@ -107,6 +107,15 @@ flowchart TB
   </tr>
 </table>
 
+<details>
+<summary>Xem ảnh chụp tổng hợp công cụ kết nối 3 bước và kiến trúc phân tầng Sirocco Core v0.2.2</summary>
+
+<div align="center">
+  <img src="docs/media/sirocco-core-v0.2.2-showcase.png" alt="Công cụ kết nối ứng dụng và kiến trúc phân tầng Sirocco Core v0.2.2" width="100%" />
+</div>
+
+</details>
+
 ## Chạy thử
 
 Yêu cầu **Git**, **Docker Compose** (Linux containers) và **Node.js** theo [`.nvmrc`](.nvmrc) (phiên bản `pnpm` được ghim trong [`package.json`](package.json)). Chạy từ thư mục mã nguồn Core:
@@ -151,7 +160,7 @@ Tham khảo: [Hướng dẫn Connector v2](docs/CONNECT-AN-APPLICATION.md) · [V
 
 ## Kiểm thử và tài liệu
 
-Tại bản phát hành [v0.2.1](https://github.com/SIU-Sirocco-2026/sirocco-core/releases/tag/v0.2.1) (commit `1f39f74`, CI run `46090164274`) đạt **56 bài kiểm thử đơn vị Core** (`0` lỗi, `3` bỏ qua theo cấu hình tích hợp), **4/4 bài test công cụ kết nối** và kiểm headless Docker qua Gateway. Trên nhánh `main` hiện hành (CI run `46107797715`), bộ kiểm thử đạt **58/61 bài đơn vị** (`0` lỗi, `3` bỏ qua) kèm kiểm tra liên kết tài liệu tự động qua [`scripts/check-docs-links.mjs`](scripts/check-docs-links.mjs).
+Tại bản phát hành [v0.2.2](https://github.com/SIU-Sirocco-2026/sirocco-core/releases/tag/v0.2.2) (commit `c20f408`, CI run [`46604747644`](https://github.com/SIU-Sirocco-2026/sirocco-core/actions/runs/46604747644)), bộ kiểm thử đạt **58/61 bài đơn vị Core** (`0` lỗi, `3` bỏ qua theo cấu hình tích hợp), **4/4 bài test công cụ kết nối**, kiểm tra liên kết tài liệu tự động qua [`scripts/check-docs-links.mjs`](scripts/check-docs-links.mjs), kiểm headless Docker qua Gateway và đóng gói SDK tái lập bằng `scripts/pack-core.mjs`.
 
 | Nhóm | Tài liệu |
 | --- | --- |

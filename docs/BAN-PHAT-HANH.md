@@ -48,4 +48,4 @@ Tải gói nguồn [Eco-Track](https://github.com/SIU-Sirocco-2025/Eco-Track/rel
 
 [Client Python](../examples/independent-client/README.md) chạy một quy trình với credential riêng. [Hợp đồng Connector](CONNECTOR-CONTRACT.md) mô tả scope, biên nhận và cách đối soát.
 
-Video lưu trên release `v0.2.0` trình bày kiến trúc, công cụ web kết nối backend và ca EcoTrack ở mốc phát hành đó. Xem `KIEM-THU.json` trên release `v0.2.1` để đối chiếu commit và kết quả kiểm thử của bản hiện hành.
+Video lưu trên release `v0.2.0` trình bày kiến trúc, công cụ web kết nối backend và ca EcoTrack ở mốc phát hành đó. Xem `KIEM-THU.json` trên bản phát hành mới nhất (`v0.2.2`) để đối chiếu commit và kết quả kiểm thử của bản hiện hành.
