@@ -7,6 +7,12 @@
 <h3>Nền tảng headless cho ứng dụng nguồn mở cần định danh, quy trình BPMN, bản ghi cấu trúc và lưu trữ tệp kiểm dịch qua HTTP.</h3>
 
 <p>
+  <strong>Tiếng Việt</strong> · <a href="README.en.md">English</a>
+</p>
+
+<p>
+  <a href="https://schoolops.salgo.io.vn"><img src="https://img.shields.io/badge/Live_SchoolOps-schoolops.salgo.io.vn-8A1538?style=flat-square" alt="Live SchoolOps" /></a>
+  <a href="https://ecotrack.salgo.io.vn"><img src="https://img.shields.io/badge/Live_Eco--Track-ecotrack.salgo.io.vn-146C43?style=flat-square" alt="Live Eco-Track" /></a>
   <a href="https://github.com/SIU-Sirocco-2026/sirocco-core/releases/tag/v0.2.1"><img src="https://img.shields.io/badge/Release-v0.2.1-0B556B?style=flat-square" alt="Release v0.2.1" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-1F6FEB?style=flat-square" alt="Apache-2.0" /></a>
   <img src="https://img.shields.io/badge/Node.js-22.16.0-3C873A?style=flat-square" alt="Node.js 22.16.0" />
@@ -16,6 +22,7 @@
 </p>
 
 <p>
+  <a href="docs/OLP-2026.md">Ma trận OLP 2026</a> ·
   <a href="#kiến-trúc-hệ-thống">Kiến trúc</a> ·
   <a href="#luồng-connector-v2-và-kiểm-dịch-tệp">Luồng Connector v2</a> ·
   <a href="#trình-diễn-trực-quan">Trình diễn GIF &amp; Video</a> ·

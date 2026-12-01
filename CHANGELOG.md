@@ -1,6 +1,17 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # Lịch sử thay đổi Sirocco Core
 
+## [Unreleased]
+
+### Added
+
+- Bổ sung `README.en.md` song ngữ Anh–Việt để thuận tiện cho cộng đồng nguồn mở quốc tế.
+- Bổ sung bảng địa chỉ bản thử trực tuyến (`schoolops.salgo.io.vn`, `ecotrack.salgo.io.vn`, `auth.salgo.io.vn`) và ma trận đối chiếu đầy đủ Đề thi & Thể lệ OLP PMNM 2026 trong `docs/OLP-2026.md`.
+
+### Changed
+
+- Đồng bộ số liệu danh mục phòng SIU (`67` phòng đối chiếu, `130` bản ghi phòng gồm lưu trữ/demo, `536` thiết bị mô phỏng) trong `docs/OLP-2026.md`.
+
 ## [v0.2.1](https://github.com/SIU-Sirocco-2026/sirocco-core/releases/tag/v0.2.1) - 2026-11-28
 
 ### Added
