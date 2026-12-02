@@ -75,7 +75,8 @@ test('ZIP độc lập cho cả ba hồ sơ, kèm template và giấy phép, fil
     ].sort());
     assert.match(strFromU8(files['.env.example']), /CORE_CONNECTOR_TOKEN=\n$/);
     assert.deepEqual(JSON.parse(strFromU8(files['connection.json'])), config);
-    assert.match(strFromU8(files['THIRD-PARTY.txt']), /@nodable\/entities@2\.2\.0/);
+    assert.match(strFromU8(files['THIRD-PARTY.txt']), /@nodable\/entities@3\.1\.0/);
+    assert.match(strFromU8(files['THIRD-PARTY.txt']), /ac48e7ea591da372be023a481875c747535812b3\/LICENSE/);
   }
 });
 
