@@ -2,7 +2,9 @@
 
 <div align="center">
 
-<img src="docs/media/sirocco-core-v0.2.2-banner.png" alt="Sirocco Core v0.2.2 Banner" width="100%" />
+<img src="docs/media/sirocco-core-logo.svg" alt="Logo Sirocco Core" width="112" height="112" />
+
+<h1>Sirocco Core</h1>
 
 <h3>Nền tảng headless cho ứng dụng nguồn mở cần định danh, quy trình BPMN, bản ghi cấu trúc và lưu trữ tệp kiểm dịch qua HTTP.</h3>
 
@@ -22,6 +24,7 @@
 </p>
 
 <p>
+  <a href="https://github.com/SIU-Sirocco-2026/sirocco-core-site">Website giới thiệu</a> ·
   <a href="docs/OLP-2026.md">Ma trận OLP 2026</a> ·
   <a href="#kiến-trúc-hệ-thống">Kiến trúc</a> ·
   <a href="#luồng-connector-v2-và-kiểm-dịch-tệp">Luồng Connector v2</a> ·

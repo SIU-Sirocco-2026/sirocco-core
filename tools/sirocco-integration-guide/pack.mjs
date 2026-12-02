@@ -11,7 +11,7 @@ const name = 'sirocco-ket-noi-express.tar.gz';
 const archive = join(destination, name);
 const files = [
   'README.md', 'LICENSE', 'NOTICE', 'package.json', 'package-lock.json', 'server.mjs', 'app.mjs',
-  'connection.mjs', 'domain.mjs', 'make-receipt.mjs', 'index.html', 'style.css', 'team-sirocco.png',
+  'connection.mjs', 'domain.mjs', 'make-receipt.mjs', 'index.html', 'style.css', 'sirocco-core-logo.svg',
   'samples/client.py', 'samples/report-check.bpmn20.xml', 'dist/check.cjs', 'dist/THIRD-PARTY.txt',
 ];
 await mkdir(destination, { recursive: true });

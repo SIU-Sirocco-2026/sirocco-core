@@ -2,12 +2,14 @@
 
 <div align="center">
 
-<img src="docs/media/sirocco-core-v0.2.2-banner.png" alt="Sirocco Core v0.2.2 Banner" width="100%" />
+<img src="docs/media/sirocco-core-logo.svg" alt="Logo Sirocco Core" width="112" height="112" />
+
+<h1>Sirocco Core</h1>
 
 <h3>Headless DX-OS Open-Core foundation providing OIDC SSO, scoped API Gateway, Flowable BPMN workflows, versioned structured records, and ClamAV-quarantined file storage over HTTP.</h3>
 
 <p>
-  <a href="README.md">Tiếng Việt</a> · <strong>English</strong>
+  <a href="README.md">Tiếng Việt</a> · <strong>English</strong> · <a href="https://github.com/SIU-Sirocco-2026/sirocco-core-site">Website giới thiệu</a>
 </p>
 
 <p>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- SPDX-License-Identifier: Apache-2.0 -->
+  <rect width="64" height="64" rx="16" fill="#291d61"/>
+  <path d="M15 24h27a6.5 6.5 0 1 0-6.4-7.5M12 32h39M49 40H22a6.5 6.5 0 1 0 6.4 7.5" fill="none" stroke="#cbf8e9" stroke-linecap="round" stroke-width="4.5"/>
+  <path d="M27 24h15a6.5 6.5 0 0 0 0-13" fill="none" stroke="#c9b7ff" stroke-linecap="round" stroke-width="4.5"/>
+</svg>
