@@ -1,6 +1,10 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # Lịch sử thay đổi Sirocco Core
 
+## [v0.2.3](https://github.com/SIU-Sirocco-2026/sirocco-core/releases/tag/v0.2.3) - 2026-12-02
+
+- Cập nhật `fast-xml-parser` lên `5.12.1` để xử lý [GHSA-7cfw-w2rf-f3jc](https://github.com/advisories/GHSA-7cfw-w2rf-f3jc) trong dịch vụ và SDK Core.
+
 ## [v0.2.2](https://github.com/SIU-Sirocco-2026/sirocco-core/releases/tag/v0.2.2) - 2026-12-01
 
 ### Added
