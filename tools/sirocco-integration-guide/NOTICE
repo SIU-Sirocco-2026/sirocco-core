@@ -4,7 +4,9 @@ Copyright 2026 Sirocco contributors.
 Mã, tài liệu và mẫu Python/BPMN của công cụ dùng giấy phép Apache-2.0.
 Toàn văn giấy phép nằm trong LICENSE.
 
-team-sirocco.png giữ nguyên hình logo do đội cung cấp, đã bỏ metadata. Nguồn nằm trong
-Sirocco Core tại docs/media/team-sirocco-logo.png. Phạm vi giấy phép
-Apache-2.0 ở trên áp dụng cho mã, tài liệu và mẫu. Quyền đối với logo
-và dấu hiệu nhận diện của đội được giữ riêng.
+sirocco-core-logo.svg là logo sản phẩm Sirocco Core. Bản gốc nằm tại
+docs/media/sirocco-core-logo.svg trong repository Core và được dùng trên website
+giới thiệu. Logo và tên Sirocco Core là dấu hiệu nhận diện của sản phẩm.
+
+Ảnh team-sirocco.png trong mã nguồn là logo lịch sử của đội, được cung cấp
+từ docs/media/team-sirocco-logo.png. Quyền đối với logo đội được giữ riêng.
