@@ -5,6 +5,10 @@ import { dirname, join, resolve } from 'node:path';
 
 const here = import.meta.dirname;
 const out = join(here, 'dist');
+const entitiesLicenseRevisions = new Map([
+  ['@nodable/entities@2.2.0', '1a2c08a483b5b6428f1b3d01974875c97f3b3953'],
+  ['@nodable/entities@3.1.0', 'ac48e7ea591da372be023a481875c747535812b3'],
+]);
 const result = await build({
   absWorkingDir: here,
   entryPoints: ['check.mjs'],
@@ -27,9 +31,10 @@ for (const input of Object.keys(result.metafile.inputs)) {
       const key = pkg.name + '@' + pkg.version;
       if (!licenses.has(key)) {
         const files = (await readdir(dir)).filter(name => /^(licen[cs]e|notice|copying)(\.|$)/i.test(name));
-        if (!files.length && key === '@nodable/entities@2.2.0') {
-          const upstream = 'https://github.com/nodable/val-parsers/blob/1a2c08a483b5b6428f1b3d01974875c97f3b3953/LICENSE';
-          licenses.set(key, [upstream + '\n' + await readFile(join(here, 'licenses/nodable-entities-2.2.0.txt'), 'utf8')]);
+        const entitiesRevision = entitiesLicenseRevisions.get(key);
+        if (!files.length && entitiesRevision) {
+          const upstream = `https://github.com/nodable/val-parsers/blob/${entitiesRevision}/LICENSE`;
+          licenses.set(key, [upstream + '\n' + await readFile(join(here, 'licenses/nodable-entities.txt'), 'utf8')]);
           break;
         }
         if (!files.length) throw new Error('Thiếu giấy phép của ' + key);
