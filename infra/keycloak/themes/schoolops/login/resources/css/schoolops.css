@@ -8,7 +8,7 @@
 }
 html,
 body {
-  background: #f6f8fb !important;
+  background: #f3f5f8 !important;
   color: #182433;
   font-family: "Segoe UI", system-ui, sans-serif !important;
 }
@@ -17,20 +17,21 @@ body {
 }
 .pf-v5-c-login {
   min-height: 100dvh;
-  background: #f6f8fb;
+  background: #f3f5f8;
 }
 .pf-v5-c-login__container {
   width: 100%;
-  max-width: 480px;
+  max-width: 472px;
   margin: auto;
   padding: 40px 20px;
 }
 .pf-v5-c-login__main {
-  --pf-v5-c-login__main--BorderTopColor: transparent;
+  --pf-v5-c-login__main--BorderTopColor: #206bc4;
   background: #fff;
-  border: 1px solid #dce1e7;
-  border-radius: 6px;
-  box-shadow: 0 2px 8px #18243308;
+  border: 1px solid #d5dae0;
+  border-top: 3px solid #206bc4;
+  border-radius: 0;
+  box-shadow: 0 1px 3px rgb(24 36 51 / 6%);
 }
 .pf-v5-c-login__main-header {
   padding: 28px 28px 12px;
@@ -73,9 +74,9 @@ body {
   font-size: 14px;
 }
 .pf-v5-c-form-control {
-  --schoolops-field-radius: 8px;
+  --schoolops-field-radius: 3px;
   min-height: 44px;
-  border: 1px solid #a4afbc;
+  border: 1px solid #9fa8b3;
   border-radius: var(--schoolops-field-radius);
   background: #fff;
 }
@@ -100,7 +101,7 @@ body {
   outline: none;
 }
 .pf-v5-c-input-group:has(#password) {
-  border-radius: 8px;
+  border-radius: 3px;
 }
 .pf-v5-c-input-group:has(#password) .pf-v5-c-form-control {
   border-start-end-radius: 0;
@@ -111,12 +112,12 @@ body {
   min-height: 44px;
   background: #fff;
   color: #34445b;
-  border: 1px solid var(--schoolops-field-border, #a4afbc);
+  border: 1px solid var(--schoolops-field-border, #9fa8b3);
   border-inline-start: 0;
-  border-radius: 0 8px 8px 0;
+  border-radius: 0 3px 3px 0;
 }
 .pf-v5-c-input-group #password-show-password:hover {
-  background: #f1f5f9;
+  background: #f4f2ed;
   color: #182433;
 }
 .pf-v5-c-input-group #password-show-password::after {
@@ -134,7 +135,7 @@ body {
   background: #206bc4;
   color: #fff;
   border: 1px solid #206bc4;
-  border-radius: 5px;
+  border-radius: 3px;
   font-size: 15px;
   font-weight: 600;
 }
@@ -147,13 +148,13 @@ body {
   min-height: 44px;
   background: #fff;
   color: #182433;
-  border: 1px solid #a4afbc;
-  border-radius: 5px;
+  border: 1px solid #9fa8b3;
+  border-radius: 3px;
   font-size: 15px;
   font-weight: 600;
 }
 .pf-v5-c-button.pf-m-secondary:hover {
-  background: #f1f5f9;
+  background: #f4f2ed;
   border-color: #6b7b8f;
 }
 a {
@@ -167,7 +168,7 @@ a:focus-visible {
   outline-offset: 2px;
 }
 .pf-v5-c-alert {
-  border-radius: 8px;
+  border-radius: 3px;
   font-size: 14px;
 }
 .pf-v5-c-alert.pf-m-danger {
