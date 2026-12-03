@@ -11,6 +11,7 @@
 </p>
 
 <p>
+  <a href="https://core.salgo.io.vn"><img src="https://img.shields.io/badge/Landing_Site-core.salgo.io.vn-0F766E?style=flat-square" alt="Sirocco Core Landing Site" /></a>
   <a href="https://schoolops.salgo.io.vn"><img src="https://img.shields.io/badge/Live_SchoolOps-schoolops.salgo.io.vn-8A1538?style=flat-square" alt="Live SchoolOps" /></a>
   <a href="https://ecotrack.salgo.io.vn"><img src="https://img.shields.io/badge/Live_Eco--Track-ecotrack.salgo.io.vn-146C43?style=flat-square" alt="Live Eco-Track" /></a>
   <a href="https://github.com/SIU-Sirocco-2026/sirocco-core/releases/tag/v0.2.3"><img src="https://img.shields.io/badge/Release-v0.2.3-0B556B?style=flat-square" alt="Release v0.2.3" /></a>
@@ -84,7 +85,7 @@
 
 | Component | Compatible Release | Stack & Storage | Live Endpoint |
 | --- | --- | --- | --- |
-| **Sirocco Core** | [`v0.2.3`](https://github.com/SIU-Sirocco-2026/sirocco-core/releases/tag/v0.2.3) (`Apache-2.0`) | Node.js 22 · Express · APISIX · Keycloak · Flowable · PostgreSQL · SeaweedFS · ClamAV | [OIDC Discovery](https://auth.salgo.io.vn/realms/sirocco/.well-known/openid-configuration) |
+| **Sirocco Core** | [`v0.2.3`](https://github.com/SIU-Sirocco-2026/sirocco-core/releases/tag/v0.2.3) (`Apache-2.0`) | Node.js 22 · Express · APISIX · Keycloak · Flowable · PostgreSQL · SeaweedFS · ClamAV | [core.salgo.io.vn](https://core.salgo.io.vn) · [OIDC Discovery](https://auth.salgo.io.vn/realms/sirocco/.well-known/openid-configuration) |
 | **Sirocco SchoolOps** | [`v0.2.3`](https://github.com/SIU-Sirocco-2026/sirocco-schoolops/releases/tag/v0.2.3) (`Apache-2.0`) | React 19 · Express · Separate PostgreSQL | [schoolops.salgo.io.vn](https://schoolops.salgo.io.vn) |
 | **Eco-Track** | [`v2.0.1`](https://github.com/SIU-Sirocco-2025/Eco-Track/releases/tag/v2.0.1) (`GPL-3.0-or-later`) | Pug/Leaflet · Express · MongoDB · Python LSTM · NGSI-LD | [ecotrack.salgo.io.vn](https://ecotrack.salgo.io.vn) · [Review](https://ecotrack.salgo.io.vn/sirocco/review) |
 
