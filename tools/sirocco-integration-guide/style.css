@@ -36,7 +36,8 @@ body { margin: 0; min-width: 0; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 :target { scroll-margin: 18px; }
 h1, h2, h3, p, dl, dd, ul { margin: 0; }
-h1, h2, h3 { line-height: 1.25; }
+h1, h2, h3 { line-height: 1.25; text-wrap: balance; }
+p { text-wrap: pretty; }
 a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 4px; }
 a:hover { color: var(--accent-hover); }
 button, input { font: inherit; }
@@ -235,6 +236,7 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
 .setup-summary div:last-child { border-block-end: 1px solid var(--line); }
 .setup-summary dt { color: var(--muted); font-size: .77rem; font-weight: 600; }
 .setup-summary dd { margin-top: 1px; color: var(--ink); font-size: .875rem; overflow-wrap: anywhere; }
+.setup-summary dd[data-empty="true"] { font-family: inherit; color: var(--muted); }
 .setup-summary #aside-profile { font-family: inherit; }
 .next-action { margin-top: 18px; background: var(--soft); border-radius: var(--radius); padding: 13px 14px; }
 .next-action[data-state="failed"] { background: var(--error-soft); }
@@ -282,6 +284,7 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
   .steps button { gap: 6px; padding-inline: 6px; font-size: .77rem; }
   .steps button span { height: 21px; width: 21px; flex-basis: 21px; }
   .layout { grid-template-columns: minmax(0, 1fr); gap: 29px; padding-top: 23px; }
+  .section-head .subtle { padding-inline: 8px; margin-inline-start: -8px; }
   .aside { padding: 18px 0 0; border-left: 0; border-top: 1px solid var(--line); }
   .profile { grid-template-columns: 18px minmax(0, 1fr); gap: 2px 9px; padding: 9px 10px; }
   .profile small { grid-column: 2; }
@@ -291,4 +294,16 @@ summary:hover { text-decoration: underline; text-underline-offset: 4px; }
   .actions { justify-content: flex-start; }
   .command { grid-template-columns: minmax(0, 1fr); }
   .copy { justify-self: start; }
+}
+@media (forced-colors: active) {
+  .topbar, .profile-grid, .command, .result, .next-action {
+    background: Canvas;
+    color: CanvasText;
+    border-color: CanvasText;
+  }
+  .primary, .steps button[aria-current] span {
+    background: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+  }
 }

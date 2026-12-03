@@ -110,9 +110,14 @@ body {
   min-width: 44px;
   min-height: 44px;
   background: #fff;
+  color: #34445b;
   border: 1px solid var(--schoolops-field-border, #a4afbc);
   border-inline-start: 0;
   border-radius: 0 8px 8px 0;
+}
+.pf-v5-c-input-group #password-show-password:hover {
+  background: #f1f5f9;
+  color: #182433;
 }
 .pf-v5-c-input-group #password-show-password::after {
   border: 0;
@@ -138,6 +143,19 @@ body {
   background: #18549a;
   border-color: #18549a;
 }
+.pf-v5-c-button.pf-m-secondary {
+  min-height: 44px;
+  background: #fff;
+  color: #182433;
+  border: 1px solid #a4afbc;
+  border-radius: 5px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.pf-v5-c-button.pf-m-secondary:hover {
+  background: #f1f5f9;
+  border-color: #6b7b8f;
+}
 a {
   color: #18549a;
   text-underline-offset: 3px;
@@ -155,6 +173,18 @@ a:focus-visible {
 .pf-v5-c-alert.pf-m-danger {
   background: #fff3f4;
   color: #922d3a;
+}
+.pf-v5-c-alert.pf-m-warning {
+  background: #fff6e5;
+  color: #6b4308;
+}
+.pf-v5-c-alert.pf-m-success {
+  background: #ebf7f0;
+  color: #1d5d3f;
+}
+.pf-v5-c-alert.pf-m-info {
+  background: #edf5ff;
+  color: #184a87;
 }
 [id^="input-error"],
 .kc-feedback-text.pf-m-error {

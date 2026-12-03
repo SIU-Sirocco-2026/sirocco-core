@@ -37,9 +37,13 @@ for (const [key, profile] of Object.entries(profiles)) {
 
 function updateSummary() {
   const profile = $('setup').elements.profile.value;
-  $('aside-id').textContent = id.value.trim() || 'Chưa nhập';
+  const clientId = id.value.trim();
+  const gatewayUrl = gateway.value.trim();
+  $('aside-id').textContent = clientId || 'Chưa nhập';
+  $('aside-id').dataset.empty = String(!clientId);
   $('aside-profile').textContent = profiles[profile].label;
-  $('aside-gateway').textContent = gateway.value.trim() || 'Chưa nhập';
+  $('aside-gateway').textContent = gatewayUrl || 'Chưa nhập';
+  $('aside-gateway').dataset.empty = String(!gatewayUrl);
   const check = receipt?.connection?.status;
   const run = receipt?.workflow?.status;
   const next = [
