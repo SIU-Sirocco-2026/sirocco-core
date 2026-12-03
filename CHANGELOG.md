@@ -1,6 +1,13 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # Lịch sử thay đổi Sirocco Core
 
+## [v0.2.4](https://github.com/SIU-Sirocco-2026/sirocco-core/releases/tag/v0.2.4) - 2026-12-03
+
+### Changed
+
+- Đồng bộ công cụ hướng dẫn tích hợp (`tools/sirocco-integration-guide/`) và chủ đề đăng nhập Keycloak (`infra/keycloak/themes/schoolops/`) theo ngôn ngữ thiết kế kiến trúc góc vuông, nền trung tính phẳng `#f4f6f8` / `#f3f5f8`, vạch nhấn đỉnh sắc nét và tương phản trạng thái rõ ràng.
+- Tinh chỉnh kiểu chữ giá trị rỗng (`Chưa nhập`) dùng sans-serif và căn chỉnh nút thao tác trên màn hình hẹp của công cụ kết nối.
+
 ## [v0.2.3](https://github.com/SIU-Sirocco-2026/sirocco-core/releases/tag/v0.2.3) - 2026-12-02
 
 - Cập nhật `fast-xml-parser` lên `5.12.1` để xử lý [GHSA-7cfw-w2rf-f3jc](https://github.com/advisories/GHSA-7cfw-w2rf-f3jc) trong dịch vụ và SDK Core.
