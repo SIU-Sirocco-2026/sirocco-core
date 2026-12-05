@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 name: Báo lỗi Core
 description: Gửi thông tin để đội có thể tái hiện lỗi.
 body:

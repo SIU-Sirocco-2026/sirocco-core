@@ -9,7 +9,7 @@
 | --- | --- | --- |
 | AWS SDK cho S3 | `@aws-sdk/client-s3@3.1156.0` | [Apache-2.0](https://github.com/aws/aws-sdk-js-v3/blob/main/LICENSE) |
 | Express | `5.3.0` | [MIT](https://github.com/expressjs/express/blob/master/LICENSE) |
-| fast-xml-parser | `5.7.0` | [MIT](https://github.com/NaturalIntelligence/fast-xml-parser/blob/master/LICENSE) |
+| fast-xml-parser | `5.12.1` | [MIT](https://github.com/NaturalIntelligence/fast-xml-parser/blob/master/LICENSE) |
 | jose | `6.2.13` | [MIT](https://github.com/panva/jose/blob/main/LICENSE.md) |
 | node-postgres | `pg@8.16.3` | [MIT](https://github.com/brianc/node-postgres/blob/master/LICENSE) |
 | Zod | `4.6.6` | [MIT](https://github.com/colinhacks/zod/blob/main/LICENSE) |
