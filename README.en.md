@@ -2,7 +2,7 @@
 
 <div align="center">
 
-<img src="docs/media/sirocco-core-v0.2.2-banner.png" alt="Sirocco Core Banner" width="100%" />
+<img src="docs/media/sirocco-core-v0.2.4-banner.png" alt="Sirocco Core Banner" width="100%" />
 
 <h3>Headless DX-OS Open-Core foundation providing OIDC SSO, two-tier identity administration, scoped API Gateway, Flowable BPMN workflows, versioned structured records, and ClamAV-quarantined file storage over HTTP.</h3>
 
@@ -76,7 +76,7 @@
 <summary>View Sirocco Core onboarding tool &amp; layered architecture showcase</summary>
 
 <div align="center">
-  <img src="docs/media/sirocco-core-v0.2.2-showcase.png" alt="Sirocco Core onboarding tool and layered architecture showcase" width="100%" />
+  <img src="docs/media/sirocco-core-v0.2.4-showcase.png" alt="Sirocco Core onboarding tool and layered architecture showcase" width="100%" />
 </div>
 
 </details>

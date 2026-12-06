@@ -2,7 +2,7 @@
 
 <div align="center">
 
-<img src="docs/media/sirocco-core-v0.2.2-banner.png" alt="Sirocco Core Banner" width="100%" />
+<img src="docs/media/sirocco-core-v0.2.4-banner.png" alt="Sirocco Core Banner" width="100%" />
 
 <h3>Nền tảng headless cho ứng dụng nguồn mở cần định danh SSO, quản lý danh tính hai tầng, quy trình BPMN, bản ghi cấu trúc và lưu trữ tệp kiểm dịch qua HTTP.</h3>
 
@@ -115,7 +115,7 @@ flowchart TB
 <summary>Xem ảnh tổng hợp công cụ kết nối 3 bước và kiến trúc phân tầng Sirocco Core</summary>
 
 <div align="center">
-  <img src="docs/media/sirocco-core-v0.2.2-showcase.png" alt="Công cụ kết nối ứng dụng và kiến trúc phân tầng Sirocco Core" width="100%" />
+  <img src="docs/media/sirocco-core-v0.2.4-showcase.png" alt="Công cụ kết nối ứng dụng và kiến trúc phân tầng Sirocco Core" width="100%" />
 </div>
 
 </details>
