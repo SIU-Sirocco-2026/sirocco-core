@@ -1,6 +1,40 @@
 version = 1
 
 [[annotations]]
-path = ["packs/foundation/task.bpmn20.xml", "examples/independent-client/workflow.bpmn20.xml", "pnpm-lock.yaml"]
+path = [
+  "packs/foundation/task.bpmn20.xml",
+  "examples/independent-client/workflow.bpmn20.xml",
+  "examples/independent-client/manifest.json",
+  "pnpm-lock.yaml",
+  "package.json",
+  "tsconfig.base.json",
+  "tsconfig.json",
+  "docs/connector-v2.schema.json",
+  "infra/images.lock.json",
+  "tools/sirocco-integration-guide/package.json",
+  "tools/sirocco-integration-guide/package-lock.json",
+  ".dockerignore",
+  ".editorconfig",
+  ".gitattributes",
+  ".gitignore",
+  ".nvmrc",
+  "CITATION.cff",
+  "docs/CONNECTOR-CONTRACT.md",
+  "docs/CONNECTOR-MIGRATION.md",
+  "docs/TASK-ASSIGNMENT.md",
+  "examples/headless-client/README.md",
+  "examples/independent-client/README.md",
+  "tools/sirocco-integration-guide/README.md",
+  "tools/sirocco-integration-guide/LICENSE",
+  "tools/sirocco-integration-guide/NOTICE",
+  "docs/media/**",
+  "infra/keycloak/themes/schoolops/login/resources/img/schoolops-mark.png",
+  "tools/sirocco-integration-guide/team-sirocco.png"
+]
 SPDX-FileCopyrightText = "2026 Sirocco SchoolOps contributors"
 SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = ["tools/sirocco-integration-guide/licenses/nodable-entities.txt"]
+SPDX-FileCopyrightText = "Upstream @nodable/entities authors"
+SPDX-License-Identifier = "MIT"

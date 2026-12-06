@@ -13,7 +13,7 @@ EcoTrack giữ mã ứng dụng và dữ liệu nghiệp vụ trong repo riêng.
 
 ## Nhận diện mã và tài sản
 
-Giữ [LICENSE](../LICENSE) và [NOTICE](../NOTICE) khi phân phối. [REUSE.toml](../REUSE.toml) ghi Apache-2.0 theo đường dẫn cho hai BPMN mẫu và `pnpm-lock.yaml`, giữ nguyên nội dung của các tệp này.
+Giữ [LICENSE](../LICENSE) và [NOTICE](../NOTICE) khi phân phối. [REUSE.toml](../REUSE.toml) ghi ánh xạ giấy phép theo đường dẫn cho các tệp BPMN mẫu, JSON cấu hình, tài liệu và media (kèm bản toàn văn tại `LICENSES/`), giữ nguyên nội dung các tệp này. Sirocco Core là tầng hạ tầng headless không phát hành tập dữ liệu nghiệp vụ mở; giấy phép dữ liệu mở/tham chiếu của từng ứng dụng được công bố riêng tại `DATA_LICENSE.md` ở kho ứng dụng tương ứng (`sirocco-schoolops` và `Eco-Track`).
 
 `infra/keycloak/themes/schoolops/login/resources/img/schoolops-mark.png` là bản sao biểu trưng SchoolOps đã có ở commit tách repo. Hai bản có cùng Git blob `defbf0b4dd8f9d08ce4d275213c1be7faf06488d`. Tài liệu nguồn ghi biểu trưng được tạo bằng công cụ tạo ảnh cho SchoolOps. [Ghi nhận nguồn ở commit tách repo](https://github.com/SIU-Sirocco-2026/sirocco-schoolops/blob/b654b46a4db7c43660a3c44902953247d3756f90/docs/UI-REFERENCES.md)
 
